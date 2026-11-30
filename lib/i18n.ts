@@ -23,10 +23,10 @@ export const t: Dict = {
   "nav.language": { en: "Language" },
 
   // Hero
-  "hero.title.a": { en: "We understand what we see and do," },
-  "hero.title.b": { en: "not what we memorize." },
+  "hero.title.a": { en: "See it. Do it." },
+  "hero.title.b": { en: "Understand it." },
   "hero.sub": {
-    en: "People make sense of the world by handling it. Hasesa Academy is a pilot testing that idea in science: students aged 13 to 18 start with something real to build or solve, and learn the theory when the work needs it.",
+    en: "We understand the world by seeing and doing, more than by reading and memorizing. Hasesa Academy is a pilot testing that idea in science: students aged 13 to 18 start with something real to build or solve, and learn the theory when the work needs it.",
   },
   "hero.cta.lessons": { en: "See the modules" },
   "academy.eyebrow": { en: "Hasesa Academy · a pilot" },
