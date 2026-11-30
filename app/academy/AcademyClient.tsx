@@ -86,10 +86,15 @@ function Hero({ tr, sampleHref }: { tr: TR; sampleHref: string }) {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
       <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{tr("academy.eyebrow")}</p>
-      <h1 className="mt-4 max-w-4xl text-[2.75rem] leading-[1] font-semibold tracking-[-0.04em] sm:text-7xl">
-        {tr("hero.title.a")} <span className="text-primary">{tr("hero.title.b")}</span>
+      <h1 className="mt-4 max-w-4xl text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-6xl">
+        {tr("hero.title.a")} <span className="block text-primary">{tr("hero.title.b")}</span>
       </h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/75">{tr("hero.sub")}</p>
+      {/* The idea the pilot tests, in Dewey's own words (Democracy and Education, ch. 12). */}
+      <figure className="mt-6 max-w-2xl border-l border-input pl-5">
+        <blockquote className="text-lg leading-relaxed text-foreground/75 italic">“{tr("academy.quote")}”</blockquote>
+        <figcaption className="mt-2 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{tr("academy.quote.source")}</figcaption>
+      </figure>
       <div className="mt-7 max-w-2xl">
         <HeaderSearch size="lg" shortcut />
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">

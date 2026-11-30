@@ -23,19 +23,17 @@ export const t: Dict = {
   "nav.language": { en: "Language" },
 
   // Hero
-  "hero.tag": {
-    en: "Reimagining Education for the AI Era",
-  },
-  "hero.title.a": { en: "Don't memorize." },
-  "hero.title.b": { en: "Build it." },
-  "hero.title.highlight": {
-    en: "Learn by doing.",
-  },
+  "hero.title.a": { en: "We understand what we see and do," },
+  "hero.title.b": { en: "not what we memorize." },
   "hero.sub": {
-    en: "Hands-on science for teenagers aged 13 to 18. Every module starts with a mystery and ends with something you built or solved.",
+    en: "People make sense of the world by handling it. Hasesa Academy is a pilot testing that idea in science: students aged 13 to 18 start with something real to build or solve, and learn the theory when the work needs it.",
   },
   "hero.cta.lessons": { en: "See the modules" },
-  "academy.eyebrow": { en: "Hasesa Academy · our first program" },
+  "academy.eyebrow": { en: "Hasesa Academy · a pilot" },
+  "academy.quote": {
+    en: "Give the pupils something to do, not something to learn; and the doing is of such a nature as to demand thinking; learning naturally results.",
+  },
+  "academy.quote.source": { en: "John Dewey, Democracy and Education (1916)" },
   "hero.cta.sample": { en: "Try a free unit" },
   "hero.cta.signup": { en: "Sign up with Google" },
   "hero.cta.dashboard": { en: "Go to my dashboard" },
