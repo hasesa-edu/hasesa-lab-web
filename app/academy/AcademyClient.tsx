@@ -43,7 +43,8 @@ export function AcademyClient({
   const primaryHref = user ? "/dashboard" : googleSignInHref("/modules");
   const primaryLabel = ready && user ? tr("hero.cta.dashboard") : tr("hero.cta.signup");
   const items = modules.map(catalogueItem);
-  const sampleHref = modules[0] ? `/concepts/${modules[0].publicSample.id}` : "/modules";
+  const first = modules.find((m) => !m.locked) ?? modules[0];
+  const sampleHref = first ? `/concepts/${first.publicSample.id}` : "/modules";
 
   return (
     <div className="bg-background">
@@ -80,7 +81,7 @@ export function AcademyClient({
 
 /* ─────────────────────────────  HERO  ───────────────────────────── */
 
-const POPULAR = ["rocket", "coffee", "electricity", "DNA", "clean water"];
+const POPULAR = ["rocket", "lever", "pendulum", "krar", "catapult"];
 
 function Hero({ tr, sampleHref }: { tr: TR; sampleHref: string }) {
   return (
@@ -124,7 +125,8 @@ function Modules({ tr, items, states, viewer }: { tr: TR; items: CatalogueItem[]
     </li>
   );
   const doing = viewer === "full" ? items.filter((m) => states[m.id]?.status === "active") : [];
-  const beginners = sortModules(items.filter((m) => m.level === "beginner"), "suggested");
+  // The Grade 9 Physics pilot: the modules open now, easiest first.
+  const pilot = sortModules(items.filter((m) => !m.locked), "suggested");
 
   return (
     <section className="border-t border-border bg-card">
@@ -146,9 +148,9 @@ function Modules({ tr, items, states, viewer }: { tr: TR; items: CatalogueItem[]
             {doing.map(card)}
           </CardRow>
         )}
-        {beginners.length > 0 && (
-          <CardRow title={tr("rows.start")} sub={tr("rows.start.sub")} seeAll={{ href: "/modules?level=beginner" }}>
-            {beginners.slice(0, 10).map(card)}
+        {pilot.length > 0 && (
+          <CardRow title={tr("rows.start")} sub={tr("rows.start.sub")} seeAll={{ href: "/modules" }}>
+            {pilot.slice(0, 12).map(card)}
           </CardRow>
         )}
       </div>
@@ -188,7 +190,8 @@ function HowItWorks({ tr }: { tr: TR }) {
 
 function Parents({ tr, modules, sampleHref }: { tr: TR; modules: ModuleSummary[]; sampleHref: string }) {
   const seen = new Map<string, ModuleSummary["curriculum"][number]>();
-  for (const m of modules) for (const c of m.curriculum) seen.set(`${c.subject}|${c.grade}|${c.unit}`, c);
+  // Only what the pilot teaches: modules outside it don't count yet.
+  for (const m of modules) if (!m.locked) for (const c of m.curriculum) seen.set(`${c.subject}|${c.grade}|${c.unit}`, c);
   const topics = [...seen.values()];
 
   return (

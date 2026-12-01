@@ -11,8 +11,8 @@ import type { Viewer } from "@/lib/catalogue";
 import { FAQ_KEYS } from "./faq";
 import { AcademyClient } from "./AcademyClient";
 
-// The hero's "Can you solve it?" problem: the honey case from Market Detective.
-const CHALLENGE = { unitId: "density", problemId: "honey-density", moduleId: "market-detective", hint: "Density = mass ÷ volume." };
+// The hero's "Can you solve it?" problem: the see-saw from Lever Lift (Grade 9 Physics, simple machines).
+const CHALLENGE = { unitId: "levers-and-moments", problemId: "seesaw-balance", moduleId: "lever-lift", hint: "Balanced means the moments match: force × distance on each side." };
 
 function pickChallenge(): Challenge | null {
   const preferred = getConcept(CHALLENGE.unitId);
@@ -21,8 +21,8 @@ function pickChallenge(): Challenge | null {
   if (preferred?.public && module && problem) {
     return { unitId: preferred.id, unitTitle: preferred.title, problem, moduleId: module.id, moduleTitle: module.title, hint: CHALLENGE.hint };
   }
-  // Fallback: the first numeric problem of the first module's free sample unit.
-  const m = getModules()[0];
+  // Fallback: the first numeric problem of the first open module's free sample unit.
+  const m = getModules().find((x) => !x.locked);
   const c = m && getConcept(m.publicSample);
   const p = c && (clientProblems(c).find((x) => x.type === "numeric") ?? clientProblems(c)[0]);
   return m && c && p ? { unitId: c.id, unitTitle: c.title, problem: p, moduleId: m.id, moduleTitle: m.title } : null;
@@ -30,7 +30,7 @@ function pickChallenge(): Challenge | null {
 
 const TITLE = "Hasesa Academy · Hands-on science for teenagers";
 const DESCRIPTION =
-  "Hands-on modules at Hasesa Academy, from beginner to advanced: launch a water rocket, build a radio, control a robot claw with your muscles, extract DNA. Students start by doing and learn the science and maths when the project needs it.";
+  "Hasesa Academy's Grade 9 Physics pilot: launch a water rocket, build a krar, lift a sack with a lever, tune a pendulum clock. Hands-on modules that follow the new Grade 9 Physics textbook; students start by doing and learn the theory when the project needs it.";
 
 export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/academy" });
 

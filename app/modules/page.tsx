@@ -11,7 +11,7 @@ import { EnrolCard } from "@/components/module/ui";
 
 export const metadata: Metadata = pageMeta({
   title: `Modules · Hasesa Academy`,
-  description: "Hands-on Academy modules from beginner to advanced: launch a water rocket, clean muddy water, build a radio, make a wind generator, extract DNA. Theory comes when the project needs it.",
+  description: "Hands-on Academy modules. The pilot opens with Grade 9 Physics: launch a water rocket, build a krar, lift a sack with a lever, tune a pendulum clock. Theory comes when the project needs it.",
   path: "/modules",
 });
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function ModulesPage({ searchParams }: { searchParams: Prom
     <div>
       <PageHeader
         title="Explore modules"
-        description="Each module is a mystery to solve or something to build, from beginner to advanced. New here? A beginner module is a good first step."
+        description="Each module is a mystery to solve or something to build. The pilot opens with Grade 9 Physics, listed first; the rest are coming soon."
       />
       <div className="mx-auto max-w-6xl px-4 pt-8 pb-16">
         {/* Remount when the URL's filters change (e.g. a new search from the header). */}

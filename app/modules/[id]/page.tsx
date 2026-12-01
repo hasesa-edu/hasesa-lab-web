@@ -45,11 +45,13 @@ export default async function ModulePage({ params }: Props) {
   const m = getModule(id);
   if (!m) notFound();
   const { access, state } = await getViewer();
-  const full = hasFullAccess(access);
+  // A module outside the pilot shows its overview only: nobody opens its steps yet.
+  const locked = !!m.locked;
+  const full = hasFullAccess(access) && !locked;
   const signedIn = !!access.userId;
   const summary = summarize(m);
   const item = catalogueItem(summary);
-  const viewer: Viewer = !signedIn ? "visitor" : full ? "full" : "limited";
+  const viewer: Viewer = !signedIn ? "visitor" : hasFullAccess(access) ? "full" : "limited";
   const progress = state ? moduleProgress(m, state) : null;
   const unitIds = moduleUnits(m);
   const doneSteps = new Set(state?.steps.filter((s) => s.moduleId === m.id && s.done).map((s) => s.stepId));
@@ -93,7 +95,7 @@ export default async function ModulePage({ params }: Props) {
             priceCurrency: "ETB",
             description: "A year at Hasesa Academy, Addis Ababa. Online modules and concept units are free during the pilot.",
           },
-          educationalLevel: `${LEVELS[m.level].label}, ages 13–18`,
+          educationalLevel: `${LEVELS[m.level].label}, ${locked ? "ages 13–18" : "Grade 9"}`,
           about: m.disciplines.map((d) => DISCIPLINES[d].label),
           hasCourseInstance: {
             "@type": "CourseInstance",
@@ -132,6 +134,12 @@ export default async function ModulePage({ params }: Props) {
               </p>
             )}
             {completed && <p className="mt-6 font-semibold">Module complete. Your guide signed you off.</p>}
+            {locked && (
+              <p className="mt-6 max-w-2xl text-muted-foreground">
+                The Academy pilot covers Grade 9 Physics first. This module opens later; for now you can read what it&apos;s about and
+                try its free unit.
+              </p>
+            )}
             <ModuleAction item={item} state={cardState} viewer={viewer} size="lg" className={nextStep || completed ? "mt-3" : "mt-6"} />
           </div>
           <ModuleCover id={m.id} disciplines={m.disciplines} level={m.level} className="hidden rounded-xl border border-border sm:block" />
@@ -361,7 +369,7 @@ export default async function ModulePage({ params }: Props) {
               materials={m.materials.length}
               status={m.status}
               progress={full ? (progress?.status ?? null) : null}
-              guide={access.level === "guide"}
+              guide={access.level === "guide" && !locked}
             />
           </div>
         </aside>

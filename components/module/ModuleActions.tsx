@@ -63,7 +63,7 @@ export function ModuleIncludes({ moduleId, hours, steps, units, materials, statu
 }
 
 /** Phones, visitors and limited users: the banner's sign-up action pinned to the bottom of the screen. */
-export function ModuleMobileBar({ item, viewer }: { item: Pick<CatalogueItem, "id" | "firstStepId" | "sampleId">; viewer: Viewer }) {
+export function ModuleMobileBar({ item, viewer }: { item: Pick<CatalogueItem, "id" | "firstStepId" | "sampleId" | "locked">; viewer: Viewer }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
       <ModuleAction item={item} viewer={viewer} className="w-full flex-nowrap [&>*]:flex-1" />
