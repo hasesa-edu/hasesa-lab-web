@@ -1,9 +1,11 @@
 # Hasesa Academy — Hands-on Science Modules for Ethiopian Students — Requirements
 
-**Version:** 1.2 (Draft)
+**Version:** 1.3 (Draft)
 **Date:** 2026-12-01
 **Owner:** TBD
 
+> **v1.3 change:** Thirteen more two-hour Grade 9 Physics modules, so **every section of the textbook (1.1–7.7) has at least one open module**: Pulley Power, Ramp and Wedge and Well Windlass (simple machines); Slide and Grip, Energy Drop and Power Climb (friction, work, energy, power); Spring Scale and Wave Tank (springs, waves, superposition); Bottle Orchestra and Speed of Sound; Measuring Masters (physical quantities); Expansion Ring (thermal expansion); and Physics Around Us (unit 1). The pilot now has **26 open modules** (43 in all). The section-by-section map is in hasesa-api `docs/grade9-physics-coverage.md`.
+>
 > **v1.2 change:** The Academy pilot is narrowed to **Grade 9 Physics**, so it can enter the market with a small scope and be tested with Grade 9 students. Thirteen modules that follow the new MoE Grade 9 Physics textbook stay open: Bottle Rocket, Catapult Range, Clay Pot Fridge, Keep it Hot, Krar Lab, Lever Lift, Make a Thermometer, Motion Lab, Pendulum Clock and Sun Oven (beginner), and Better Stove, Rift Valley Shake and Sun Clock (intermediate). The other seventeen of the thirty modules stay listed but are **locked** (FR-41). Content now lives in hasesa-api, which also added six two-hour physics modules, and two new ones for textbook units 3 (Motion Lab) and 7 (Make a Thermometer). Grade 9 physics curriculum tags now use the textbook's unit names with section numbers (`code`, shown on the tag); tags for topics the book doesn't teach in Grade 9 were removed. The section-by-section coverage is in hasesa-api `docs/grade9-physics-coverage.md`.
 >
 > **v1.1 change:** Eight modules were added that need only materials found in Ethiopian markets, shops and homes, bringing the Academy to **twenty-two modules**: Catapult Range, Clay Pot Fridge, Earth & Straw and Krar Lab (beginner), and Better Stove, Biogas from Dung, Colour from Plants and Sun Clock (intermediate). Some earlier modules need equipment that is hard to find or costly in Ethiopia (FR-6); those stay as they are.
@@ -265,7 +267,7 @@ Network baselines: **2G** = 400 Kbps / 400 ms RTT, **3G** = 1.6 Mbps / 300 ms RT
 |---|---|---|
 | Pilot (done, June 2026) | Strawberry DNA extraction with Grade 11 students, guided live | Showed demand for hands-on, low-cost science |
 | v0.3 experiment catalogue (retired, 2026-10/11) | Self-serve experiment guides, lab assistant, notebook | Replaced by the Academy model |
-| Academy pilot (current, to end of 2027) | Grade 9 Physics: thirteen open modules following the new MoE Grade 9 Physics textbook (seventeen more listed as Coming soon), tested with Grade 9 students; shared units, guide tools, certificates, embedded assistant; English; free online access, Academy places at 12,000 ETB a year | Students earn certificates; ≥ 50% of starters finish a module; no P0 bugs |
+| Academy pilot (current, to end of 2027) | Grade 9 Physics: twenty-six open modules covering every section of the new MoE Grade 9 Physics textbook (seventeen more listed as Coming soon), tested with Grade 9 students; shared units, guide tools, certificates, embedded assistant; English; free online access, Academy places at 12,000 ETB a year | Students earn certificates; ≥ 50% of starters finish a module; no P0 bugs |
 | Expert-reviewed release | All modules `expert-reviewed` (Soap & Bioplastic and Wind Power first, for safety), then `classroom-tested`; own videos | Assistant meets the §2 quality and safety targets |
 | Public launch | Amharic UI, offline steps and units, more modules, pricing decision | Privacy and legal sign-off; AI cost within budget at target scale |
 
