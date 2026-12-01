@@ -25,15 +25,21 @@ export const t: Dict = {
   // Hero
   "hero.title.a": { en: "See it. Do it." },
   "hero.title.b": { en: "Understand it." },
-  "hero.sub": {
-    en: "We understand the world by seeing and doing, more than by reading and memorizing. Hasesa Academy is a pilot testing that idea in science, starting with Grade 9 Physics: students start with something real to build or solve, and learn the theory when the work needs it.",
-  },
+  "hero.sub": { en: "{n} builds that follow the Grade 9 Physics textbook. You build first; the physics comes when the build needs it." },
+  "hero.feature.start": { en: "Start here" },
+  "hero.feature.next": { en: "Next for you" },
+  "hero.feature.continue": { en: "You're building" },
+  "hero.cta.build": { en: "Build it to find out" },
+  "hero.cta.continue": { en: "Continue" },
+  "hero.more": { en: "and {n} more in progress" },
+  "map.label": { en: "The project path, stage by stage" },
+  "map.builds": { en: "{n} builds" },
+  "map.here": { en: "You are here" },
   "academy.eyebrow": { en: "Hasesa Academy · Grade 9 Physics pilot" },
   "academy.quote": {
     en: "Give the pupils something to do, not something to learn; and the doing is of such a nature as to demand thinking; learning naturally results.",
   },
   "academy.quote.source": { en: "John Dewey, Democracy and Education (1916)" },
-  "hero.cta.sample": { en: "Try a free unit" },
   "hero.cta.signup": { en: "Sign up with Google" },
   "hero.cta.dashboard": { en: "Go to my dashboard" },
 
@@ -105,7 +111,7 @@ export const t: Dict = {
   "why.next.body": { en: "Get curious, build things, test them, work out why they failed and fix them, together with other people. Hasesa is exploring what an education built around that looks like." },
 
   // Landing: marquee, how it works, showcase
-  "how.title": { en: "Start by doing. The theory follows." },
+  "how.title": { en: "One module, four moves" },
   "how.1.title": { en: "Meet the mystery" },
   "how.1.body": { en: "Every module opens with something that makes you curious: a radio with no battery, a claw that obeys your muscles, muddy water you can make safe to drink." },
   "how.2.title": { en: "Build and investigate" },
@@ -120,14 +126,8 @@ export const t: Dict = {
 
   // The Academy hero's finder
   "finder.browse": { en: "Browse" },
-  "finder.popular": { en: "Popular:" },
-  "rows.continue": { en: "Continue where you stopped" },
   "continue.progress": { en: "{done} of {total} steps done" },
-  "continue.go": { en: "Next step" },
-  "continue.all": { en: "See all" },
   "label.path": { en: "The project path" },
-  "path.title": { en: "Build first. The theory comes when you need it." },
-  "path.sub": { en: "Start with a launch and keep building. Each project brings in the physics it needs, and later projects use it again. Follow the path, or start anywhere." },
   "path.stage": { en: "Stage" },
   "path.start": { en: "Start here" },
   "path.next": { en: "Next for you" },
