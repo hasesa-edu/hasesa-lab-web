@@ -21,7 +21,7 @@ export type CatalogueItem = {
   hours: number;
   stepCount: number;
   featured: boolean;
-  /** Not open in the Grade 9 Physics pilot: shown with a "Coming soon" badge. */
+  /** Not open in the Grade 9 Physics pilot. lib/content already hides these; kept as a safeguard. */
   locked: boolean;
   /** Where Start takes a student. */
   firstStepId: string;

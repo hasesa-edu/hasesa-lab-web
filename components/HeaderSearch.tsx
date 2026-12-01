@@ -83,7 +83,7 @@ export function HeaderSearch({
         href: `/modules/${m.id}`,
         kind: "module" as const,
         title: m.title,
-        sub: `${m.locked ? "Coming soon · " : ""}${LEVELS[m.level].label} · ${m.disciplines.map((d) => DISCIPLINES[d].label).join(", ")} · ~${m.hours} h`,
+        sub: `${LEVELS[m.level].label} · ${m.disciplines.map((d) => DISCIPLINES[d].label).join(", ")} · ~${m.hours} h`,
         module: m,
       })),
       ...units.map((u) => ({ key: `u-${u.id}`, href: `/concepts/${u.id}`, kind: "unit" as const, title: u.title, sub: u.summary })),

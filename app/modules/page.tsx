@@ -31,7 +31,7 @@ export default async function ModulesPage({ searchParams }: { searchParams: Prom
     <div>
       <PageHeader
         title="Explore modules"
-        description="Each module is a mystery to solve or something to build. The pilot opens with Grade 9 Physics, listed first; the rest are coming soon."
+        description="Each module is a mystery to solve or something to build. The pilot covers Grade 9 Physics, following the new textbook unit by unit."
       />
       <div className="mx-auto max-w-6xl px-4 pt-8 pb-16">
         {/* Remount when the URL's filters change (e.g. a new search from the header). */}
