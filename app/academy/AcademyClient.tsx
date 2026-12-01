@@ -81,7 +81,7 @@ export function AcademyClient({
 
 /* ─────────────────────────────  HERO  ───────────────────────────── */
 
-const POPULAR = ["rocket", "lever", "pendulum", "krar", "catapult"];
+const POPULAR = ["rocket", "pulley", "sound", "spring", "thermometer"];
 
 function Hero({ tr, sampleHref }: { tr: TR; sampleHref: string }) {
   return (
