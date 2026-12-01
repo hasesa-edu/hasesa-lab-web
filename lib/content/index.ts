@@ -13,11 +13,19 @@ function content(): Content {
   return (cache ??= loadBundle());
 }
 
+// Modules outside the Grade 9 Physics pilot (locked in hasesa-api) are hidden
+// everywhere: not listed, not searchable, and their pages are not found. Only
+// certificates still look them up, so a finished module keeps its certificate.
 export function getModules(): Module[] {
-  return content().modules;
+  return content().modules.filter((m) => !m.locked);
 }
 
 export function getModule(id: string): Module | undefined {
+  return getModules().find((m) => m.id === id);
+}
+
+/** Any module, open or locked. Only for records that must outlive the pilot (certificates). */
+export function getAnyModule(id: string): Module | undefined {
   return content().modules.find((m) => m.id === id);
 }
 
@@ -29,12 +37,14 @@ export function getStep(moduleId: string, stepId: string): { module: Module; ste
   return { module, step: module.steps[index], index };
 }
 
+/** A concept unit, unless only hidden (locked) modules use it. */
 export function getConcept(id: string): Concept | undefined {
-  return content().concepts.get(id);
+  const c = content().concepts.get(id);
+  return c && !c.locked ? c : undefined;
 }
 
 export function getConcepts(): Concept[] {
-  return [...content().concepts.values()];
+  return [...content().concepts.values()].filter((c) => !c.locked);
 }
 
 /** Modules (and their steps) that use a concept unit. */

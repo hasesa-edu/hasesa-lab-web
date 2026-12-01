@@ -22,7 +22,7 @@ function pickChallenge(): Challenge | null {
     return { unitId: preferred.id, unitTitle: preferred.title, problem, moduleId: module.id, moduleTitle: module.title, hint: CHALLENGE.hint };
   }
   // Fallback: the first numeric problem of the first open module's free sample unit.
-  const m = getModules().find((x) => !x.locked);
+  const m = getModules()[0];
   const c = m && getConcept(m.publicSample);
   const p = c && (clientProblems(c).find((x) => x.type === "numeric") ?? clientProblems(c)[0]);
   return m && c && p ? { unitId: c.id, unitTitle: c.title, problem: p, moduleId: m.id, moduleTitle: m.title } : null;

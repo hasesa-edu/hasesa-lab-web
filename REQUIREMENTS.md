@@ -1,9 +1,11 @@
 # Hasesa Academy — Hands-on Science Modules for Ethiopian Students — Requirements
 
-**Version:** 1.3 (Draft)
+**Version:** 1.4 (Draft)
 **Date:** 2026-12-01
 **Owner:** TBD
 
+> **v1.4 change:** Locked modules are now hidden on the website instead of listed with a Coming soon badge (FR-41); showing modules nobody can start was confusing.
+>
 > **v1.3 change:** Thirteen more two-hour Grade 9 Physics modules, so **every section of the textbook (1.1–7.7) has at least one open module**: Pulley Power, Ramp and Wedge and Well Windlass (simple machines); Slide and Grip, Energy Drop and Power Climb (friction, work, energy, power); Spring Scale and Wave Tank (springs, waves, superposition); Bottle Orchestra and Speed of Sound; Measuring Masters (physical quantities); Expansion Ring (thermal expansion); and Physics Around Us (unit 1). The pilot now has **26 open modules** (43 in all). The section-by-section map is in hasesa-api `docs/grade9-physics-coverage.md`.
 >
 > **v1.2 change:** The Academy pilot is narrowed to **Grade 9 Physics**, so it can enter the market with a small scope and be tested with Grade 9 students. Thirteen modules that follow the new MoE Grade 9 Physics textbook stay open: Bottle Rocket, Catapult Range, Clay Pot Fridge, Keep it Hot, Krar Lab, Lever Lift, Make a Thermometer, Motion Lab, Pendulum Clock and Sun Oven (beginner), and Better Stove, Rift Valley Shake and Sun Clock (intermediate). The other seventeen of the thirty modules stay listed but are **locked** (FR-41). Content now lives in hasesa-api, which also added six two-hour physics modules, and two new ones for textbook units 3 (Motion Lab) and 7 (Make a Thermometer). Grade 9 physics curriculum tags now use the textbook's unit names with section numbers (`code`, shown on the tag); tags for topics the book doesn't teach in Grade 9 were removed. The section-by-section coverage is in hasesa-api `docs/grade9-physics-coverage.md`.
@@ -173,7 +175,7 @@ Students today rely on YouTube demos (generic, often needing lab equipment they 
   - Returning students (module started, not finished) open on "Pick up where you left off" and the steps, with their current step marked; the story moves to "About this module".
   - Then the theory (each unit with its curriculum tags), how you finish (sign-off checklist), and "Before you start" (materials, safety and the full overview).
 
-- **FR-41** **Pilot locking:** a module with `locked: true` (in hasesa-api content) is listed in the catalogue, search and sitemap with a "Coming soon" badge, after the open modules. Its page shows the overview only (story, trailer, outcomes, materials, safety) plus its free sample unit. Its steps and guide's version redirect to the overview, it can't be started, and the assistant isn't offered. A concept unit used only by locked modules shows its title and summary only. The API enforces all of this (403 "This isn't part of the pilot yet."). A student who finished a module before it was locked keeps the Done badge and certificate.
+- **FR-41** **Pilot locking:** a module with `locked: true` (in hasesa-api content) is hidden on the website: it is not in the catalogue, Academy page, search, sitemap or `llms.txt`, and its module, step and guide pages are not found. A concept unit used only by locked modules is hidden the same way. The API enforces this too (403 "This isn't part of the pilot yet."). A certificate for a module that was locked later still opens.
 
 - **FR-40** **Search and AI visibility:**
   - Every public page has its own title, description, canonical URL on www.hasesa.com and link-preview tags (`pageMeta()` in `lib/seo.ts`).
@@ -267,7 +269,7 @@ Network baselines: **2G** = 400 Kbps / 400 ms RTT, **3G** = 1.6 Mbps / 300 ms RT
 |---|---|---|
 | Pilot (done, June 2026) | Strawberry DNA extraction with Grade 11 students, guided live | Showed demand for hands-on, low-cost science |
 | v0.3 experiment catalogue (retired, 2026-10/11) | Self-serve experiment guides, lab assistant, notebook | Replaced by the Academy model |
-| Academy pilot (current, to end of 2027) | Grade 9 Physics: twenty-six open modules covering every section of the new MoE Grade 9 Physics textbook (seventeen more listed as Coming soon), tested with Grade 9 students; shared units, guide tools, certificates, embedded assistant; English; free online access, Academy places at 12,000 ETB a year | Students earn certificates; ≥ 50% of starters finish a module; no P0 bugs |
+| Academy pilot (current, to end of 2027) | Grade 9 Physics: twenty-six open modules covering every section of the new MoE Grade 9 Physics textbook (seventeen more hidden until later), tested with Grade 9 students; shared units, guide tools, certificates, embedded assistant; English; free online access, Academy places at 12,000 ETB a year | Students earn certificates; ≥ 50% of starters finish a module; no P0 bugs |
 | Expert-reviewed release | All modules `expert-reviewed` (Soap & Bioplastic and Wind Power first, for safety), then `classroom-tested`; own videos | Assistant meets the §2 quality and safety targets |
 | Public launch | Amharic UI, offline steps and units, more modules, pricing decision | Privacy and legal sign-off; AI cost within budget at target scale |
 

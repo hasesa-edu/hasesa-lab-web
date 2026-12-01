@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCertificate } from "@/lib/certificates";
-import { getModule } from "@/lib/content";
+import { getAnyModule } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { BRAND, MOTTO } from "@/lib/brand";
 import { LogoMark } from "@/components/Logo";
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ code: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cert = await getCertificate((await params).code);
-  const m = cert && getModule(cert.moduleId);
+  const m = cert && getAnyModule(cert.moduleId);
   return { title: cert && m ? `${cert.student}: ${m.title} certificate · ${BRAND}` : `Certificate · ${BRAND}`, robots: { index: false } };
 }
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CertificatePage({ params }: Props) {
   const { code } = await params;
   const cert = await getCertificate(code);
-  const m = cert && getModule(cert.moduleId);
+  const m = cert && getAnyModule(cert.moduleId);
   if (!cert || !m) notFound();
 
   return (
