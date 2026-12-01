@@ -258,7 +258,10 @@ export default async function ModulePage({ params }: Props) {
                               <span className={cn("font-bold", SUBJECT_STYLES[r.subject].text)}>
                                 {DISCIPLINES[r.subject].label} {r.grade}
                               </span>{" "}
-                              <span className="text-muted-foreground">{r.unit}</span>
+                              <span className="text-muted-foreground">
+                                {r.unit}
+                                {r.code && ` (${r.code})`}
+                              </span>
                             </span>
                           ))}
                         </span>
