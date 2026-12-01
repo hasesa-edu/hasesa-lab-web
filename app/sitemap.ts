@@ -3,7 +3,7 @@ import { getConcepts, getModules } from "@/lib/content";
 
 import { SITE_URL as SITE } from "@/lib/seo";
 
-// Prerendered at build time, which also validates every file in content/.
+// Prerendered at build time from the course content.
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE}/`, changeFrequency: "weekly", priority: 1.0 },

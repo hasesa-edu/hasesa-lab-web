@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { splitSections } from "./sections";
-import { loadContent } from "./load";
 
 describe("splitSections", () => {
   it("splits on ## headings with short labels and kinds", () => {
@@ -24,11 +23,5 @@ describe("splitSections", () => {
   it("gives duplicate titles unique ids", () => {
     const s = splitSections("## Do\na\n## Do\nb");
     expect(s.map((x) => x.id)).toEqual(["do", "do-2"]);
-  });
-
-  it("splits every real step into at least two sections", () => {
-    for (const m of loadContent().modules) for (const st of m.steps) {
-      expect(splitSections(st.body).length, `${m.id}/${st.id}`).toBeGreaterThanOrEqual(2);
-    }
   });
 });

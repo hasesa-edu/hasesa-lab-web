@@ -101,7 +101,7 @@ Students today rely on YouTube demos (generic, often needing lab equipment they 
 ## 5. Functional Requirements
 
 ### 5.1 Module Content
-- **FR-1** Content is Markdown with YAML frontmatter under `content/` (format in `content/README.md`). It is validated at build and test time, and an invalid header names the file and field.
+- **FR-1** Content is Markdown with YAML frontmatter under `content/` in hasesa-api (format in its `content/README.md`). The API validates it in CI, naming the file and field of any invalid header; the website downloads it as one bundle before each build.
 - **FR-2** A module defines its title, tagline, disciplines, level, hook, goal, what you build, hours, optional trailer, status, one public sample unit, materials (with local sources), safety notes and a sign-off checklist.
 - **FR-2a** **Levels.** Every module is `beginner`, `intermediate` or `advanced`, judged by skill (how much maths, how risky the tools and materials, how much independent work), not by age. Beginner is a suggested starting point; any enrolled student can start any module. Modules are listed easiest first; the catalogue and the Academy page's preview group them under their level with a one-line description of each level; the module page shows the level beside the disciplines.
 - **FR-2b** **Catalogue (`/modules`).** Modules are shown as cards in a grid (one, two or three columns by screen width). Filters for level, subject and length sit in a sidebar on desktop and a bottom sheet on phones, and each option shows how many modules it would give. Sort: suggested (easiest first, featured first), shortest first, A–Z. Active filters show as removable chips with "Clear all". Results come 12 at a time with "Show more". Search, filters and sort are kept in the URL (`?q=&level=&subject=&length=&sort=`). A module can set `featured: true` to lead the Academy page's rows.
@@ -241,7 +241,7 @@ Network baselines: **2G** = 400 Kbps / 400 ms RTT, **3G** = 1.6 Mbps / 300 ms RT
 - **Frontend/backend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/Radix UI.
 - **Data:** Postgres on Neon via Drizzle ORM.
 - **Auth:** Google OAuth (`arctic`) + iron-session cookies.
-- **Content:** Markdown + YAML frontmatter (`gray-matter`), rendered with `react-markdown`, GFM and KaTeX.
+- **Content:** Markdown + YAML frontmatter in hasesa-api, rendered here with `react-markdown`, GFM and KaTeX.
 - **AI:** any OpenAI-compatible chat completions API (Groq by default).
 - **Hosting:** Vercel, with Vercel Cron for chat retention cleanup.
 - **Analytics:** first-party page-view analytics in `/admin`; no third-party ad trackers.

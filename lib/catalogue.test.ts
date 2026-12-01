@@ -15,7 +15,6 @@ import {
   sortModules,
   suggestModules,
 } from "./catalogue";
-import { loadContent } from "./content/load";
 
 const item = (id: string, level: CatalogueItem["level"], disciplines: CatalogueItem["disciplines"], hours = 10, featured = false, locked = false): CatalogueItem => ({
   id,
@@ -122,9 +121,10 @@ describe("suggestModules", () => {
   });
 });
 
-describe("content", () => {
-  it("finds every module's mystery in its hook", () => {
-    for (const m of loadContent().modules) expect(mysteryOf(m), m.id).toMatch(/\?$/);
+describe("mysteryOf", () => {
+  it("takes the hook's last sentence when it is a question, else the tagline", () => {
+    expect(mysteryOf({ hook: "A rocket flies. Nothing burns. What pushes it?", tagline: "t" })).toBe("What pushes it?");
+    expect(mysteryOf({ hook: "A rocket flies.", tagline: "Launch a rocket" })).toBe("Launch a rocket");
   });
 });
 
@@ -157,8 +157,9 @@ describe("sorting", () => {
 
 describe("covers", () => {
   it("gives each module the same cover every time, and uses every design", () => {
-    const content = loadContent().modules;
-    for (const m of content) expect(coverPattern(m.id)).toBe(coverPattern(m.id));
-    expect(new Set(content.map((m) => coverPattern(m.id))).size).toBe(COVER_PATTERNS.length);
+    // Real module ids that between them land on all four designs.
+    const ids = ["bottle-rocket", "krar-lab", "lever-lift", "motion-lab", "wave-tank", "thermometer", "pulley-power", "sun-oven"];
+    for (const id of ids) expect(coverPattern(id)).toBe(coverPattern(id));
+    expect(new Set(ids.map(coverPattern)).size).toBe(COVER_PATTERNS.length);
   });
 });

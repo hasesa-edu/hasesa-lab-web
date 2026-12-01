@@ -381,7 +381,7 @@
 .chat-typing-dot:nth-child(1) { animation-delay: -0.32s; }
 .chat-typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
-/* Module steps, concept units and the guide's version (Markdown from content/) */
+/* Module steps, concept units and the guide's version (Markdown from the course content) */
 .lesson-prose {
   font-family: var(--font-legible);
   color: var(--foreground);
