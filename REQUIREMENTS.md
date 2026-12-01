@@ -1,9 +1,11 @@
 # Hasesa Academy — Hands-on Science Modules for Ethiopian Students — Requirements
 
-**Version:** 1.4 (Draft)
+**Version:** 1.5 (Draft)
 **Date:** 2026-12-01
 **Owner:** TBD
 
+> **v1.5 change:** The Academy page lists every pilot module under its Grade 9 Physics textbook unit, puts sign-up and a free unit in the hero, starts signed-in students with where they stopped, and drops the Parents section (its guide point is now an FAQ) (FR-34).
+>
 > **v1.4 change:** Locked modules are now hidden on the website instead of listed with a Coming soon badge (FR-41); showing modules nobody can start was confusing.
 >
 > **v1.3 change:** Thirteen more two-hour Grade 9 Physics modules, so **every section of the textbook (1.1–7.7) has at least one open module**: Pulley Power, Ramp and Wedge and Well Windlass (simple machines); Slide and Grip, Energy Drop and Power Climb (friction, work, energy, power); Spring Scale and Wave Tank (springs, waves, superposition); Bottle Orchestra and Speed of Sound; Measuring Masters (physical quantities); Expansion Ring (thermal expansion); and Physics Around Us (unit 1). The pilot now has **26 open modules** (43 in all). The section-by-section map is in hasesa-api `docs/grade9-physics-coverage.md`.
@@ -163,7 +165,7 @@ Students today rely on YouTube demos (generic, often needing lab equipment they 
 
 ### 5.8 Website & Brand
 - **FR-33** **Home page (`/`)** presents Hasesa, in this order: the thesis (with the ሐሰሳ "exploration" eyebrow), *Why now* (then / now / next), *What we're exploring* (six open questions, each tagged *Testing* when the Academy is trying an answer or *Open*), *How we work* (try it with real students, keep what works, bring it to schools) and *Our first program* (a card linking to the Academy).
-- **FR-34** **Academy page (`/academy`)**, in this order: the hero with a **large search** (the header search, with suggestions) and popular searches, then **rows of module cards** that scroll sideways: *Start here* (beginner), *Featured*, *Browse by level* (three tiles) and one row per subject, each capped at ten cards with a "See all" link to the filtered catalogue, a public sample problem the visitor can solve, *How a module works* (with the Dewey quote), *For parents* (curriculum mapping, the guide, certificates), *Questions parents ask* (an FAQ at `/academy#faq`: who it's for (ages 13–18), where sessions happen (partner schools in Addis Ababa), cost (12,000 ETB a year; online access free during the pilot), module length, which module to start with, what to bring, certificates), the pilot partners ("Piloted with"), and a sign-up call to action.
+- **FR-34** **Academy page (`/academy`)**, in this order: the hero with **Sign up with Google** and **Try a free unit** buttons (signed in: **Go to my dashboard**, and up to three in-progress modules, each linking to its next step), then the large search with popular searches; then **every pilot module, grouped by Grade 9 Physics textbook unit** (each module's `textbookUnit` in hasesa-api), with a bar of unit links and the sections each unit covers; then "Try one" (a free problem); then, for visitors only, how a module works (with the Dewey quote), the FAQ for parents (also published as FAQPage structured data), partners and a final sign-up block.
 - **FR-35** **Navigation** depends on sign-in: visitors see **Academy**; signed-in students see **Modules** and **My dashboard**; guides also see **Student tracker**.
 - **FR-36** **Footer:** on `/` and `/academy`, a full footer on one 12-column grid, left-aligned at every width: the logo with a short contact note (the goal of reaching schools in Ethiopia and beyond, and an invitation to get in touch); an **Explore** column (Hasesa, The Academy, Modules); and a **Get in touch** column with the `NEXT_PUBLIC_CONTACT_EMAIL` address and the social links in `SOCIAL_LINKS` (`lib/brand.ts`), hidden when both are empty; the Explore column also links to the Academy FAQ. Below it, a thin bar with ©, the motto and the legal links. Other pages show only that bar, with the logo.
 - **FR-37** **Copy** lives in `lib/i18n.ts` and must match the facts: online sign-up is free and opens everything during the pilot, while an Academy place costs 12,000 ETB a year; content and curriculum tags are described as drafts until reviewed; partners are named only for what they actually did.

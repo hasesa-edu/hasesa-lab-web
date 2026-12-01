@@ -2,7 +2,7 @@
 // dashboard's suggestions. Pure functions, safe on the server and in the
 // browser, built to stay usable with hundreds of modules.
 
-import type { Discipline, Level, ModuleSummary } from "@/lib/content/types";
+import type { CurriculumRef, Discipline, Level, ModuleSummary } from "@/lib/content/types";
 import { DISCIPLINES, LEVEL_ORDER } from "@/lib/disciplines";
 
 /** The last sentence of a hook is the mystery itself. */
@@ -225,4 +225,53 @@ export function hashId(id: string): number {
 
 export function coverPattern(id: string): CoverPattern {
   return COVER_PATTERNS[hashId(id) % COVER_PATTERNS.length];
+}
+
+/** A unit of the Grade 9 Physics textbook, with the modules that teach it. */
+export type TextbookUnit<T> = { n: number; title: string; sections: string[]; modules: T[] };
+
+/** "5.4–5.5, 5.6" → ["5.4", "5.5", "5.6"]. Anything not in that form is skipped. */
+export function sectionsOf(code: string | undefined): string[] {
+  const out: string[] = [];
+  for (const part of (code ?? "").split(",")) {
+    const r = part.trim().match(/^(\d+)\.(\d+)(?:\s*[–-]\s*(\d+)\.(\d+))?$/);
+    if (!r) continue;
+    const [u, a] = [Number(r[1]), Number(r[2])];
+    const b = r[3] && Number(r[3]) === u ? Number(r[4]) : a;
+    for (let i = a; i <= Math.max(a, b); i++) out.push(`${u}.${i}`);
+  }
+  return out;
+}
+
+/**
+ * Groups modules by the Grade 9 Physics textbook unit they mainly teach
+ * (`textbookUnit`, set in each module's content). The unit's title and the
+ * sections listed come from the modules' curriculum tags for that unit. Units
+ * come in book order; modules in each keep the "suggested" order. Modules
+ * without a unit are left out (the catalogue still lists them).
+ */
+export function modulesByUnit<T extends CatalogueItem>(
+  items: T[],
+  info: Record<string, { textbookUnit?: number; curriculum: CurriculumRef[] }>
+): TextbookUnit<T>[] {
+  const units = new Map<number, { title: string; sections: Set<string>; ids: Set<string> }>();
+  for (const m of items) {
+    const n = info[m.id]?.textbookUnit;
+    if (!n) continue;
+    const u = units.get(n) ?? { title: "", sections: new Set<string>(), ids: new Set<string>() };
+    for (const c of info[m.id].curriculum) {
+      if (c.subject !== "physics" || c.grade !== 9) continue;
+      const mine = sectionsOf(c.code).filter((s) => s.startsWith(`${n}.`));
+      if (!mine.length) continue;
+      u.title ||= c.unit;
+      for (const s of mine) u.sections.add(s);
+    }
+    u.ids.add(m.id);
+    units.set(n, u);
+  }
+  const sorted = sortModules(items, "suggested");
+  const bySection = (a: string, b: string) => Number(a.split(".")[1]) - Number(b.split(".")[1]);
+  return [...units.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([n, u]) => ({ n, title: u.title, sections: [...u.sections].sort(bySection), modules: sorted.filter((m) => u.ids.has(m.id)) }));
 }

@@ -30,7 +30,11 @@ export function moduleCurriculum(m: Module, concepts: Map<string, Concept>): Cur
   for (const s of m.steps) {
     for (const u of s.units) {
       for (const c of concepts.get(u)?.curriculum ?? []) {
-        seen.set(`${c.subject}|${c.grade}|${c.unit}`, c);
+        const key = `${c.subject}|${c.grade}|${c.unit}`;
+        const had = seen.get(key);
+        // Two units tagged with the same textbook unit: keep both section codes.
+        const codes = [...new Set([...(had?.code ?? "").split(", "), c.code ?? ""].filter(Boolean))];
+        seen.set(key, { ...c, code: codes.length ? codes.join(", ") : undefined });
       }
     }
   }

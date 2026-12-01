@@ -28,7 +28,6 @@ export const t: Dict = {
   "hero.sub": {
     en: "We understand the world by seeing and doing, more than by reading and memorizing. Hasesa Academy is a pilot testing that idea in science, starting with Grade 9 Physics: students start with something real to build or solve, and learn the theory when the work needs it.",
   },
-  "hero.cta.lessons": { en: "See the modules" },
   "academy.eyebrow": { en: "Hasesa Academy · Grade 9 Physics pilot" },
   "academy.quote": {
     en: "Give the pupils something to do, not something to learn; and the doing is of such a nature as to demand thinking; learning naturally results.",
@@ -44,7 +43,6 @@ export const t: Dict = {
   "label.program": { en: "Our first program" },
   "label.modules": { en: "The modules" },
   "label.method": { en: "How a module works" },
-  "label.parents": { en: "For parents" },
   "label.solve": { en: "Try one" },
 
   // Hasesa home page (/): the organisation, its thesis and what it is exploring
@@ -116,32 +114,25 @@ export const t: Dict = {
   "how.3.body": { en: "At home, read the concept units the project needs and solve real problems, with a lab assistant that gives hints, not answers. Already know one? Test out." },
   "how.4.title": { en: "Finish and get signed off" },
   "how.4.body": { en: "Make it work, explain how, and your guide signs you off with a certificate." },
-  "showcase.title": { en: "Pick a mystery, build the answer" },
-  "showcase.sub": { en: "The pilot starts with Grade 9 Physics: modules that follow the new Grade 9 Physics textbook, from two-hour builds to projects over several sessions." },
   "showcase.hours": { en: "hours" },
   "showcase.steps": { en: "steps" },
   "showcase.all": { en: "See all {n} modules" },
-  "showcase.allLevel": { en: "All {n} {level} modules" },
 
   // The Academy hero's finder
   "finder.browse": { en: "Browse" },
   "finder.popular": { en: "Popular:" },
-  "rows.start": { en: "Grade 9 Physics" },
-  "rows.start.sub": { en: "Open in the pilot. Each one follows a unit of the new Grade 9 Physics textbook." },
-  "rows.continue": { en: "Continue learning" },
-  "rows.continue.sub": { en: "Pick up where you stopped." },
-  "hero.sample.link": { en: "Or try a free sample unit" },
+  "rows.continue": { en: "Continue where you stopped" },
+  "continue.progress": { en: "{done} of {total} steps done" },
+  "continue.go": { en: "Next step" },
+  "continue.all": { en: "See all" },
+  "units.title": { en: "Find your textbook unit" },
+  "units.sub": { en: "{modules} modules that follow the new Grade 9 Physics textbook, covering all {units} units and {sections} sections. Pick the unit you're studying in class." },
+  "units.jump": { en: "Textbook units" },
+  "units.unit": { en: "Unit" },
+  "units.sections": { en: "Sections" },
 
 
   // For parents
-  "parents.title": { en: "Fun, and it counts." },
-  "parents.sub": { en: "Every pilot module follows the new Grade 9 Physics textbook, so what your child builds connects to what they study in class. The mapping is a draft until physics teachers check it." },
-  "parents.curriculum.title": { en: "curriculum topics, used for real" },
-  "parents.curriculum.body": { en: "Each concept unit is tagged with where it appears in the school curriculum." },
-  "parents.guide.title": { en: "A guide who follows every student" },
-  "parents.guide.body": { en: "The guide sees what your child studied, where they stopped and how they scored, and steps in when they're stuck." },
-  "parents.cert.title": { en: "A certificate for every module" },
-  "parents.cert.body": { en: "Earned by making the build work and explaining how, not by sitting an exam." },
 
   // Academy FAQ (also published as FAQPage structured data)
   "label.faq": { en: "Questions parents ask" },
@@ -155,6 +146,8 @@ export const t: Dict = {
   "faq.need.q": { en: "What do students need?" },
   "faq.need.a": { en: "Nothing: the Academy provides all materials. A phone or computer is useful for the concept units at home." },
   "faq.certificate.q": { en: "Do students get a certificate?" },
+  "faq.guide.q": { en: "Who helps my child along the way?" },
+  "faq.guide.a": { en: "A guide follows every student. The guide sees what your child studied, where they stopped and how they scored, and steps in when they're stuck. Each module's concept units are tagged with the Grade 9 Physics textbook sections they cover, so what your child builds connects to what they study in class." },
   "faq.certificate.a": { en: "Yes. When the build works and the student can explain how, their guide signs them off and they get a certificate for that module." },
 
   // Partners

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/LocaleProvider";
-import { useUser } from "@/components/UserProvider";
 import { googleSignInHref } from "@/components/GoogleButton";
 import type { t as Dict } from "@/lib/i18n";
 import type { ModuleSummary } from "@/lib/content/types";
@@ -11,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ModuleCard } from "@/components/module/ModuleCard";
 import { CardRow } from "@/components/module/CardRow";
 import { HeaderSearch } from "@/components/HeaderSearch";
-import { type CardState, type CatalogueItem, type Viewer, catalogueItem, sortModules } from "@/lib/catalogue";
+import { type CardState, type CatalogueItem, type Viewer, catalogueItem, modulesByUnit } from "@/lib/catalogue";
 import { SolveIt, type Challenge } from "../landing/SolveIt";
 import { Partners } from "../landing/Partners";
 import { SectionLabel } from "../landing/SectionLabel";
@@ -21,11 +20,11 @@ import { FAQ_KEYS } from "./faq";
 type Key = keyof typeof Dict;
 type TR = (k: Key) => string;
 
-// The Academy's page (/academy), in the site's clean look. The hero leads with
-// search; the modules section is a short preview (what you're doing, where to
-// start) and a link to the full catalogue, whose filters do the browsing, so
-// the page stays short however many modules there are. The rest uses the same
-// numbered mono labels and hairlines as the Hasesa home page.
+// The Academy's page (/academy). The hero has the two things a visitor does
+// (sign up, try a free unit) and, for a student, where they stopped. The
+// modules are grouped by the Grade 9 Physics textbook unit they teach, so a
+// student finds what they're studying in class. Signed-in students skip the
+// sections that explain the Academy to newcomers.
 
 export function AcademyClient({
   modules,
@@ -39,17 +38,17 @@ export function AcademyClient({
   challenge: Challenge | null;
 }) {
   const { tr } = useLocale();
-  const { user, ready } = useUser();
-  const primaryHref = user ? "/dashboard" : googleSignInHref("/modules");
-  const primaryLabel = ready && user ? tr("hero.cta.dashboard") : tr("hero.cta.signup");
+  const signedIn = viewer !== "visitor";
   const items = modules.map(catalogueItem);
-  const first = modules.find((m) => !m.locked) ?? modules[0];
+  const first = modules[0];
   const sampleHref = first ? `/concepts/${first.publicSample.id}` : "/modules";
+  const doing = viewer === "full" ? items.filter((m) => states[m.id]?.status === "active") : [];
+  const info = Object.fromEntries(modules.map((m) => [m.id, { textbookUnit: m.textbookUnit, curriculum: m.curriculum }]));
 
   return (
     <div className="bg-background">
-      <Hero tr={tr} sampleHref={sampleHref} />
-      <Modules tr={tr} items={items} states={states} viewer={viewer} />
+      <Hero tr={tr} signedIn={signedIn} sampleHref={sampleHref} doing={doing} states={states} />
+      <Modules tr={tr} items={items} info={info} states={states} viewer={viewer} />
       {challenge && (
         <section className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
@@ -70,11 +69,14 @@ export function AcademyClient({
           </div>
         </section>
       )}
-      <HowItWorks tr={tr} />
-      <Parents tr={tr} modules={modules} sampleHref={sampleHref} />
-      <Faq tr={tr} />
-      <Partners tr={tr} />
-      <FinalCta tr={tr} primaryHref={primaryHref} primaryLabel={primaryLabel} />
+      {!signedIn && (
+        <>
+          <HowItWorks tr={tr} />
+          <Faq tr={tr} />
+          <Partners tr={tr} />
+          <FinalCta tr={tr} />
+        </>
+      )}
     </div>
   );
 }
@@ -83,20 +85,48 @@ export function AcademyClient({
 
 const POPULAR = ["rocket", "pulley", "sound", "spring", "thermometer"];
 
-function Hero({ tr, sampleHref }: { tr: TR; sampleHref: string }) {
+function Hero({
+  tr,
+  signedIn,
+  sampleHref,
+  doing,
+  states,
+}: {
+  tr: TR;
+  signedIn: boolean;
+  sampleHref: string;
+  doing: CatalogueItem[];
+  states: Record<string, CardState>;
+}) {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
       <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{tr("academy.eyebrow")}</p>
       <h1 className="mt-4 max-w-4xl text-[2.75rem] leading-[1] font-semibold tracking-[-0.04em] sm:text-7xl">
         {tr("hero.title.a")} <span className="text-primary">{tr("hero.title.b")}</span>
       </h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/75">{tr("hero.sub")}</p>
-      {/* The idea the pilot tests, in Dewey's own words (Democracy and Education, ch. 12). */}
-      <figure className="mt-6 max-w-2xl border-l border-input pl-5">
-        <blockquote className="text-lg leading-relaxed text-foreground/75 italic">“{tr("academy.quote")}”</blockquote>
-        <figcaption className="mt-2 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{tr("academy.quote.source")}</figcaption>
-      </figure>
-      <div className="mt-7 max-w-2xl">
+      {doing.length > 0 ? (
+        <Continue tr={tr} doing={doing} states={states} />
+      ) : (
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/75">{tr("hero.sub")}</p>
+      )}
+      <div className="mt-7 flex flex-wrap gap-3">
+        {signedIn ? (
+          <Link href="/dashboard" className={buttonVariants({ size: "lg", variant: doing.length ? "outline" : "ink" })}>
+            {tr("hero.cta.dashboard")}
+          </Link>
+        ) : (
+          <>
+            {/* Plain <a>: the sign-in route needs a full-page navigation. */}
+            <a href={googleSignInHref("/modules")} className={buttonVariants({ size: "lg", variant: "ink" })}>
+              {tr("hero.cta.signup")}
+            </a>
+            <Link href={sampleHref} className={buttonVariants({ size: "lg", variant: "outline" })}>
+              {tr("hero.cta.sample")}
+            </Link>
+          </>
+        )}
+      </div>
+      <div className="mt-8 max-w-2xl">
         <HeaderSearch size="lg" shortcut />
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground">{tr("finder.popular")}</span>
@@ -107,35 +137,81 @@ function Hero({ tr, sampleHref }: { tr: TR; sampleHref: string }) {
           ))}
         </div>
       </div>
-      <Link href={sampleHref} className="group mt-6 inline-flex items-center gap-1.5 font-medium text-primary">
-        {tr("hero.sample.link")}
-        <ArrowRightIcon aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </Link>
     </section>
+  );
+}
+
+/** Where a signed-in student stopped: up to three modules, each a link to its next step. */
+function Continue({ tr, doing, states }: { tr: TR; doing: CatalogueItem[]; states: Record<string, CardState> }) {
+  return (
+    <div className="mt-6 max-w-2xl">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-semibold">{tr("rows.continue")}</h2>
+        {doing.length > 3 && (
+          <Link href="/modules?progress=active" className="text-sm font-medium text-primary">
+            {tr("continue.all")}
+          </Link>
+        )}
+      </div>
+      <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-card">
+        {doing.slice(0, 3).map((m) => {
+          const s = states[m.id];
+          return (
+            <li key={m.id}>
+              <Link
+                href={`/modules/${m.id}/${s?.nextStepId ?? m.firstStepId}`}
+                className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{m.title}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {tr("continue.progress").replace("{done}", String(s?.stepsDone ?? 0)).replace("{total}", String(s?.stepsTotal ?? m.stepCount))}
+                  </span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+                  {tr("continue.go")} <ArrowRightIcon aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 /* ───────────────────────────  MODULES  ─────────────────────────── */
 
-/** A short preview (what you're doing, where to start); the catalogue's filters do the rest. */
-function Modules({ tr, items, states, viewer }: { tr: TR; items: CatalogueItem[]; states: Record<string, CardState>; viewer: Viewer }) {
-  const card = (m: CatalogueItem) => (
-    <li key={m.id}>
-      <ModuleCard item={m} state={states[m.id]} viewer={viewer} />
-    </li>
-  );
-  const doing = viewer === "full" ? items.filter((m) => states[m.id]?.status === "active") : [];
-  // The Grade 9 Physics pilot: the modules open now, easiest first.
-  const pilot = sortModules(items.filter((m) => !m.locked), "suggested");
+/** Every pilot module, grouped by the textbook unit it teaches, with a jump bar to each unit. */
+function Modules({
+  tr,
+  items,
+  info,
+  states,
+  viewer,
+}: {
+  tr: TR;
+  items: CatalogueItem[];
+  info: Parameters<typeof modulesByUnit>[1];
+  states: Record<string, CardState>;
+  viewer: Viewer;
+}) {
+  const units = modulesByUnit(items, info);
+  const sections = new Set(units.flatMap((u) => u.sections)).size;
 
   return (
     <section className="border-t border-border bg-card">
-      <div className="mx-auto max-w-6xl space-y-16 px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <SectionLabel n="01">{tr("label.modules")}</SectionLabel>
-            <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-5xl">{tr("showcase.title")}</h2>
-            <p className="mt-3 max-w-xl text-lg text-muted-foreground">{tr("showcase.sub")}</p>
+            <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-5xl">{tr("units.title")}</h2>
+            <p className="mt-3 max-w-xl text-lg text-muted-foreground">
+              {tr("units.sub")
+                .replace("{modules}", String(items.length))
+                .replace("{units}", String(units.length))
+                .replace("{sections}", String(sections))}
+            </p>
           </div>
           <Link href="/modules" className="inline-flex items-center gap-2 font-medium text-primary">
             {tr("showcase.all").replace("{n}", String(items.length))}
@@ -143,16 +219,34 @@ function Modules({ tr, items, states, viewer }: { tr: TR; items: CatalogueItem[]
           </Link>
         </div>
 
-        {doing.length > 0 && (
-          <CardRow title={tr("rows.continue")} sub={tr("rows.continue.sub")} seeAll={{ href: "/modules?progress=active" }}>
-            {doing.map(card)}
-          </CardRow>
-        )}
-        {pilot.length > 0 && (
-          <CardRow title={tr("rows.start")} sub={tr("rows.start.sub")} seeAll={{ href: "/modules" }}>
-            {pilot.slice(0, 12).map(card)}
-          </CardRow>
-        )}
+        <nav aria-label={tr("units.jump")} className="mt-8 flex flex-wrap gap-2">
+          {units.map((u) => (
+            <a
+              key={u.n}
+              href={`#unit-${u.n}`}
+              className="rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-foreground/40"
+            >
+              <span className="font-mono text-muted-foreground">{u.n}</span> {u.title}
+            </a>
+          ))}
+        </nav>
+
+        <div className="mt-12 space-y-14">
+          {units.map((u) => (
+            <div key={u.n} id={`unit-${u.n}`} className="scroll-mt-24">
+              <CardRow
+                title={`${tr("units.unit")} ${u.n} · ${u.title}`}
+                sub={`${tr("units.sections")} ${u.sections.join(", ")}`}
+              >
+                {u.modules.map((m) => (
+                  <li key={m.id}>
+                    <ModuleCard item={m} state={states[m.id]} viewer={viewer} />
+                  </li>
+                ))}
+              </CardRow>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -172,6 +266,11 @@ function HowItWorks({ tr }: { tr: TR }) {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
         <SectionLabel n="03">{tr("label.method")}</SectionLabel>
         <h2 className="mt-4 max-w-3xl text-3xl leading-tight font-semibold sm:text-5xl">{tr("how.title")}</h2>
+        {/* The idea the pilot tests, in Dewey's own words (Democracy and Education, ch. 12). */}
+        <figure className="mt-6 max-w-2xl border-l border-input pl-5">
+          <blockquote className="text-lg leading-relaxed text-foreground/75 italic">“{tr("academy.quote")}”</blockquote>
+          <figcaption className="mt-2 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{tr("academy.quote.source")}</figcaption>
+        </figure>
         <ol className="mt-10 grid gap-10 sm:grid-cols-2 md:grid-cols-4 md:gap-8">
           {steps.map((s, i) => (
             <li key={s.title} className="border-t border-input pt-5">
@@ -186,47 +285,6 @@ function HowItWorks({ tr }: { tr: TR }) {
   );
 }
 
-/* ───────────────────────────  PARENTS  ─────────────────────────── */
-
-function Parents({ tr, modules, sampleHref }: { tr: TR; modules: ModuleSummary[]; sampleHref: string }) {
-  const seen = new Map<string, ModuleSummary["curriculum"][number]>();
-  // Only what the pilot teaches: modules outside it don't count yet.
-  for (const m of modules) if (!m.locked) for (const c of m.curriculum) seen.set(`${c.subject}|${c.grade}|${c.unit}`, c);
-  const topics = [...seen.values()];
-
-  return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-      <div className="grid gap-12 lg:grid-cols-2">
-        <div>
-          <SectionLabel n="04">{tr("label.parents")}</SectionLabel>
-          <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-5xl">{tr("parents.title")}</h2>
-          <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted-foreground">{tr("parents.sub")}</p>
-          <Link href={sampleHref} className={cn(buttonVariants({ size: "lg", variant: "ink" }), "mt-8")}>
-            {tr("hero.cta.sample")}
-          </Link>
-        </div>
-        <div className="space-y-8">
-          <div>
-            <p className="font-mono text-5xl text-primary tabular-nums">{topics.length}</p>
-            <p className="mt-2 font-semibold">{tr("parents.curriculum.title")}</p>
-            <p className="mt-1 text-muted-foreground">{tr("parents.curriculum.body")}</p>
-          </div>
-          <div className="grid gap-8 border-t border-border pt-8 sm:grid-cols-2">
-            <div>
-              <p className="font-semibold">{tr("parents.guide.title")}</p>
-              <p className="mt-1 text-muted-foreground">{tr("parents.guide.body")}</p>
-            </div>
-            <div>
-              <p className="font-semibold">{tr("parents.cert.title")}</p>
-              <p className="mt-1 text-muted-foreground">{tr("parents.cert.body")}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ─────────────────────────────  FAQ  ───────────────────────────── */
 
 // Plain questions and answers: what parents ask, and what AI answer engines quote.
@@ -236,7 +294,7 @@ function Faq({ tr }: { tr: TR }) {
     <section id="faq" className="scroll-mt-20 border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1fr_2fr]">
         <div>
-          <SectionLabel n="05">{tr("label.faq")}</SectionLabel>
+          <SectionLabel n="04">{tr("label.faq")}</SectionLabel>
           <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-5xl">{tr("faq.title")}</h2>
         </div>
         <div className="border-t border-border">
@@ -257,7 +315,8 @@ function Faq({ tr }: { tr: TR }) {
 
 /* ──────────────────────────  FINAL CTA  ────────────────────────── */
 
-function FinalCta({ tr, primaryHref, primaryLabel }: { tr: TR; primaryHref: string; primaryLabel: string }) {
+/** Shown to visitors only. */
+function FinalCta({ tr }: { tr: TR }) {
   return (
     <section className="mx-auto max-w-6xl px-4 pb-8">
       <div className="flex flex-wrap items-end justify-between gap-8 rounded-lg bg-accent px-6 py-12 sm:px-10 sm:py-14">
@@ -266,9 +325,9 @@ function FinalCta({ tr, primaryHref, primaryLabel }: { tr: TR; primaryHref: stri
           <p className="mt-4 text-lg leading-relaxed text-foreground/75">{tr("cta.sub")}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {/* Plain <a>: signed out, this is the Google OAuth route, which needs a full-page navigation. */}
-          <a href={primaryHref} className={buttonVariants({ size: "lg", variant: "ink" })}>
-            {primaryLabel}
+          {/* Plain <a>: the sign-in route needs a full-page navigation. */}
+          <a href={googleSignInHref("/modules")} className={buttonVariants({ size: "lg", variant: "ink" })}>
+            {tr("hero.cta.signup")}
           </a>
         </div>
       </div>

@@ -8,10 +8,12 @@ import {
   coverPattern,
   filterModules,
   filtersQuery,
+  modulesByUnit,
   mysteryOf,
   parseFilters,
   parseSort,
   previewModules,
+  sectionsOf,
   sortModules,
   suggestModules,
 } from "./catalogue";
@@ -161,5 +163,45 @@ describe("covers", () => {
     const ids = ["bottle-rocket", "krar-lab", "lever-lift", "motion-lab", "wave-tank", "thermometer", "pulley-power", "sun-oven"];
     for (const id of ids) expect(coverPattern(id)).toBe(coverPattern(id));
     expect(new Set(ids.map(coverPattern)).size).toBe(COVER_PATTERNS.length);
+  });
+});
+
+describe("sectionsOf", () => {
+  it("expands ranges and lists, and skips what it can't read", () => {
+    expect(sectionsOf("5.4–5.5")).toEqual(["5.4", "5.5"]);
+    expect(sectionsOf("3.1-3.3, 4.3")).toEqual(["3.1", "3.2", "3.3", "4.3"]);
+    expect(sectionsOf("7.7")).toEqual(["7.7"]);
+    expect(sectionsOf(undefined)).toEqual([]);
+    expect(sectionsOf("Unit 5")).toEqual([]);
+  });
+});
+
+describe("modulesByUnit", () => {
+  const phy = (unit: string, code?: string) => ({ subject: "physics" as const, grade: 9, unit, code });
+  const maths = { subject: "mathematics" as const, grade: 9, unit: "Ratios", code: "5.1" };
+  const items = [
+    item("pulley", "beginner", ["physics"]),
+    item("ramp", "intermediate", ["physics"]),
+    item("krar", "beginner", ["physics"]),
+    item("untagged", "beginner", ["physics"]),
+  ];
+  const info = {
+    pulley: { textbookUnit: 5, curriculum: [phy("Simple Machines", "5.4–5.5"), phy("Physical Quantities", "2.2")] },
+    ramp: { textbookUnit: 5, curriculum: [phy("Simple Machines", "5.1, 5.4"), phy("Force, Work, Energy and Power", "4.4"), maths] },
+    krar: { textbookUnit: 6, curriculum: [phy("Mechanical Oscillation and Sound Wave", "6.1–6.2, 6.6")] },
+    untagged: { curriculum: [phy("Simple Machines", "5.4")] },
+  };
+  const units = modulesByUnit(items, info);
+
+  it("lists each module once, under its own unit, in book order", () => {
+    expect(units.map((u) => [u.n, u.title, u.modules.map((m) => m.id)])).toEqual([
+      [5, "Simple Machines", ["pulley", "ramp"]],
+      [6, "Mechanical Oscillation and Sound Wave", ["krar"]],
+    ]);
+  });
+
+  it("lists only the unit's own physics sections", () => {
+    expect(units[0].sections).toEqual(["5.1", "5.4", "5.5"]);
+    expect(units[1].sections).toEqual(["6.1", "6.2", "6.6"]);
   });
 });
