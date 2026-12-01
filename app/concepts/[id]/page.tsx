@@ -144,7 +144,7 @@ export default async function ConceptPage({ params, searchParams }: Props) {
                     <span className={cn("font-semibold", SUBJECT_STYLES[r.subject].text)}>
                       {DISCIPLINES[r.subject].label} grade {r.grade}
                     </span>
-                    <span className="text-muted-foreground"> · {r.unit}</span>
+                    <span className="text-muted-foreground"> · {r.unit}{r.code && ` (${r.code})`}</span>
                   </li>
                 ))}
               </ul>
