@@ -1,9 +1,11 @@
 # Hasesa Academy — Hands-on Science Modules for Ethiopian Students — Requirements
 
-**Version:** 1.6 (Draft)
+**Version:** 1.7 (Draft)
 **Date:** 2026-12-01
 **Owner:** TBD
 
+> **v1.7 change:** Eleven more modules so **every textbook unit has at least five** (37 open). Unit 1 is taught by re-creating historical experiments: Measure the Earth (Eratosthenes), Archimedes' Crown, Galileo's Ramp and Camera Obscura (Ibn al-Haytham). Unit 2: Old Units New Units, Build a Balance and Card Vernier. Unit 3: Taxi Tracker, Drop Timer and Marble Racer. Unit 5: Bicycle Gears. The project path gains a *Time and motion* stage (seven stages).
+>
 > **v1.6 change:** Project first. The Academy page leads with a **project path**: the 26 pilot modules in a suggested order, in six stages, where each build brings in the theory it needs. The textbook units become a secondary lookup, the dashboard suggests the next modules on the path, and each module ends by showing the textbook sections it used (FR-34).
 >
 > **v1.5 change:** The Academy page lists every pilot module under its Grade 9 Physics textbook unit, puts sign-up and a free unit in the hero, starts signed-in students with where they stopped, and drops the Parents section (its guide point is now an FAQ) (FR-34).
@@ -273,7 +275,7 @@ Network baselines: **2G** = 400 Kbps / 400 ms RTT, **3G** = 1.6 Mbps / 300 ms RT
 |---|---|---|
 | Pilot (done, June 2026) | Strawberry DNA extraction with Grade 11 students, guided live | Showed demand for hands-on, low-cost science |
 | v0.3 experiment catalogue (retired, 2026-10/11) | Self-serve experiment guides, lab assistant, notebook | Replaced by the Academy model |
-| Academy pilot (current, to end of 2027) | Grade 9 Physics: twenty-six open modules covering every section of the new MoE Grade 9 Physics textbook (seventeen more hidden until later), tested with Grade 9 students; shared units, guide tools, certificates, embedded assistant; English; free online access, Academy places at 12,000 ETB a year | Students earn certificates; ≥ 50% of starters finish a module; no P0 bugs |
+| Academy pilot (current, to end of 2027) | Grade 9 Physics: thirty-seven open modules, at least five per textbook unit, covering every section of the new MoE Grade 9 Physics textbook (seventeen more hidden until later), tested with Grade 9 students; shared units, guide tools, certificates, embedded assistant; English; free online access, Academy places at 12,000 ETB a year | Students earn certificates; ≥ 50% of starters finish a module; no P0 bugs |
 | Expert-reviewed release | All modules `expert-reviewed` (Soap & Bioplastic and Wind Power first, for safety), then `classroom-tested`; own videos | Assistant meets the §2 quality and safety targets |
 | Public launch | Amharic UI, offline steps and units, more modules, pricing decision | Privacy and legal sign-off; AI cost within budget at target scale |
 
