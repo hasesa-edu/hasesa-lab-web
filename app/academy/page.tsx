@@ -1,4 +1,4 @@
-import { clientProblems, getConcept, getModule, getModules, summarize } from "@/lib/content";
+import { clientProblems, getConcept, getModule, getModules, getPath, summarize } from "@/lib/content";
 import type { Challenge } from "../landing/SolveIt";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
@@ -54,7 +54,7 @@ export default async function AcademyPage() {
   return (
     <>
       <JsonLd data={faqJsonLd} />
-      <AcademyClient modules={modules.map(summarize)} states={cardStates(modules, state)} viewer={viewer} challenge={pickChallenge()} />
+      <AcademyClient modules={modules.map(summarize)} path={getPath()} states={cardStates(modules, state)} viewer={viewer} challenge={pickChallenge()} />
     </>
   );
 }

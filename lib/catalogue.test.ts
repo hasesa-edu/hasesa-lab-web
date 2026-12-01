@@ -8,6 +8,7 @@ import {
   coverPattern,
   filterModules,
   filtersQuery,
+  followPath,
   modulesByUnit,
   mysteryOf,
   parseFilters,
@@ -203,5 +204,24 @@ describe("modulesByUnit", () => {
   it("lists only the unit's own physics sections", () => {
     expect(units[0].sections).toEqual(["5.1", "5.4", "5.5"]);
     expect(units[1].sections).toEqual(["6.1", "6.2", "6.6"]);
+  });
+});
+
+describe("followPath", () => {
+  const items = ["a", "b", "c", "d", "e"].map((id) => item(id, "beginner", ["physics"]));
+  const order = ["c", "a", "b", "d"]; // "e" isn't on the path
+  const ids = (xs: CatalogueItem[]) => xs.map((m) => m.id);
+
+  it("starts at the beginning of the path for a new student", () => {
+    expect(ids(followPath(items, order, {}, 5))).toEqual(["c", "a", "b", "d", "e"]);
+  });
+
+  it("continues after the furthest module started, then comes back for skipped ones", () => {
+    expect(ids(followPath(items, order, { b: "completed" }, 5))).toEqual(["d", "c", "a", "e"]);
+    expect(ids(followPath(items, order, { c: "completed", a: "active" }, 2))).toEqual(["b", "d"]);
+  });
+
+  it("leaves out modules already started or finished", () => {
+    expect(ids(followPath(items, order, { c: "active", a: "completed", b: "dropped" }, 5))).toEqual(["d", "e"]);
   });
 });

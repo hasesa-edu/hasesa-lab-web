@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Check, CirclePlay } from "lucide-react";
-import { getConcept, getStep } from "@/lib/content";
+import { getConcept, getStep, summarize } from "@/lib/content";
+import { sectionsOf } from "@/lib/catalogue";
 import { getViewer } from "@/lib/viewer";
 import { hasFullAccess } from "@/lib/access";
 import { BRAND } from "@/lib/brand";
@@ -137,6 +138,8 @@ export default async function StepPage({ params }: Props) {
           </section>
         )}
 
+        {step.kind === "finish" && <TextbookSections curriculum={summarize(m).curriculum} />}
+
         <nav aria-label="Between steps" className="mt-14 flex flex-wrap items-baseline justify-between gap-4 border-t border-border pt-6">
           {prev ? (
             <Link href={`/modules/${m.id}/${prev.id}`} className="group">
@@ -169,5 +172,47 @@ export default async function StepPage({ params }: Props) {
         }}
       />
     </article>
+  );
+}
+
+/**
+ * Theory after action: at the end of a module, the Grade 9 Physics textbook
+ * sections the student has just used, each unit linking to the Academy page's
+ * textbook lookup.
+ */
+function TextbookSections({ curriculum }: { curriculum: { subject: string; grade: number; unit: string; code?: string }[] }) {
+  const units = new Map<number, { title: string; sections: Set<string> }>();
+  for (const c of curriculum) {
+    if (c.subject !== "physics" || c.grade !== 9) continue;
+    for (const sec of sectionsOf(c.code)) {
+      const n = Number(sec.split(".")[0]);
+      const u = units.get(n) ?? { title: c.unit, sections: new Set<string>() };
+      u.sections.add(sec);
+      units.set(n, u);
+    }
+  }
+  if (!units.size) return null;
+  return (
+    <section className="mt-16 rounded-lg border border-border bg-card px-5 py-5">
+      <h2 className="text-2xl font-semibold">In your textbook</h2>
+      <p className="mt-1 text-muted-foreground">
+        You just used these sections of the Grade 9 Physics textbook. Look them up in class: you already know what they mean.
+      </p>
+      <ul className="mt-4 space-y-2">
+        {[...units.entries()]
+          .sort(([a], [b]) => a - b)
+          .map(([n, u]) => (
+            <li key={n}>
+              <Link href={`/academy#unit-${n}`} className="font-semibold hover:text-primary">
+                Unit {n} · {u.title}
+              </Link>
+              <span className="text-muted-foreground">
+                {" "}
+                ({[...u.sections].sort((a, b) => Number(a.split(".")[1]) - Number(b.split(".")[1])).join(", ")})
+              </span>
+            </li>
+          ))}
+      </ul>
+    </section>
   );
 }

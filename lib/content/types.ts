@@ -109,6 +109,15 @@ export type Module = {
   guide: string;
 };
 
+/** A stage of the project path (hasesa-api content/path.md): open modules in the suggested order. */
+export type PathStage = {
+  id: string;
+  title: string;
+  summary: string;
+  /** `why`: one sentence on what this build adds to the ones before it. */
+  modules: { module: string; why: string }[];
+};
+
 /** What a module card or preview needs. Safe for anyone. */
 export type ModuleSummary = {
   id: string;

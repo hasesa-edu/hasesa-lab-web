@@ -5,11 +5,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type { Concept, CurriculumRef, Module } from "./types";
+import type { Concept, CurriculumRef, Module, PathStage } from "./types";
 
 export type Content = {
   modules: Module[];
   concepts: Map<string, Concept>;
+  /** The project path; empty in a bundle from before the API had one. */
+  path: PathStage[];
 };
 
 export const BUNDLE_FILE = path.join(process.cwd(), ".generated", "content.json");
@@ -20,8 +22,8 @@ export function loadBundle(file = BUNDLE_FILE): Content {
       "No course content: .generated/content.json is missing. Set HASESA_CLIENT_SECRET and run `node scripts/fetch-content.mjs` (npm run dev and npm run build do this)."
     );
   }
-  const data = JSON.parse(fs.readFileSync(file, "utf8")) as { modules: Module[]; concepts: Concept[] };
-  return { modules: data.modules, concepts: new Map(data.concepts.map((c) => [c.id, c])) };
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as { modules: Module[]; concepts: Concept[]; path?: PathStage[] };
+  return { modules: data.modules, concepts: new Map(data.concepts.map((c) => [c.id, c])), path: data.path ?? [] };
 }
 
 /** Curriculum topics a module covers, de-duplicated across its concept units. */
