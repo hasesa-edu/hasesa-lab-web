@@ -7,7 +7,6 @@ import type { t as Dict } from "@/lib/i18n";
 import type { ModuleSummary, PathStage } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { HeaderSearch } from "@/components/HeaderSearch";
 import { type CardState, type CatalogueItem, type Viewer, catalogueItem, followPath, modulesByUnit } from "@/lib/catalogue";
 import { SolveIt, type Challenge } from "../landing/SolveIt";
 import { Partners } from "../landing/Partners";
@@ -41,15 +40,37 @@ export function AcademyClient({
   const { tr } = useLocale();
   const signedIn = viewer !== "visitor";
   const items = modules.map(catalogueItem);
-  const first = modules[0];
-  const sampleHref = first ? `/concepts/${first.publicSample.id}` : "/modules";
-  const doing = viewer === "full" ? items.filter((m) => states[m.id]?.status === "active") : [];
+  const byId = new Map(items.map((m) => [m.id, m]));
+  const hooks = Object.fromEntries(modules.map((m) => [m.id, m.hook]));
   const info = Object.fromEntries(modules.map((m) => [m.id, { textbookUnit: m.textbookUnit, curriculum: m.curriculum }]));
+
+  // Where this viewer is on the path: a module in progress (earliest on the
+  // path), else the next one to start, else the path's first module.
+  const order = path.flatMap((s) => s.modules.map((x) => x.module)).filter((id) => byId.has(id));
+  const status = (id: string) => (viewer === "full" ? (states[id]?.status ?? "not-started") : "not-started");
+  const doing = order.filter((id) => status(id) === "active");
+  const nextId = followPath(items, order, Object.fromEntries(order.map((id) => [id, status(id)])), 1)[0]?.id;
+  const featuredId = doing[0] ?? nextId ?? order[0];
+  const featured = featuredId ? byId.get(featuredId) : undefined;
+  const mode: FeatureMode = doing.length ? "continue" : order.some((id) => status(id) !== "not-started") ? "next" : "start";
 
   return (
     <div className="bg-background">
-      <Hero tr={tr} signedIn={signedIn} sampleHref={sampleHref} doing={doing} states={states} />
-      <PathSection tr={tr} path={path} byId={new Map(items.map((m) => [m.id, m]))} states={states} viewer={viewer} />
+      <Hero
+        tr={tr}
+        signedIn={signedIn}
+        count={items.length}
+        featured={featured && { item: featured, teaser: teaser(hooks[featured.id] ?? "", featured.mystery), state: states[featured.id], mode, more: Math.max(0, doing.length - 1) }}
+        stations={path.map((s) => ({
+          id: s.id,
+          title: s.title,
+          count: s.modules.length,
+          done: viewer === "full" && s.modules.every((x) => status(x.module) === "completed"),
+          here: !!featuredId && s.modules.some((x) => x.module === featuredId),
+        }))}
+        showHere={signedIn && mode !== "start"}
+      />
+      <PathSection tr={tr} path={path} byId={byId} states={states} viewer={viewer} />
       <UnitLookup tr={tr} items={items} info={info} />
       {challenge && (
         <section className="border-t border-border">
@@ -85,100 +106,129 @@ export function AcademyClient({
 
 /* ─────────────────────────────  HERO  ───────────────────────────── */
 
-const POPULAR = ["rocket", "pulley", "sound", "spring", "thermometer"];
+type FeatureMode = "start" | "next" | "continue";
+type Station = { id: string; title: string; count: number; done: boolean; here: boolean };
 
+/** The end of a module's hook: its last two sentences when they're short, else just the mystery. */
+function teaser(hook: string, mystery: string): string {
+  // Split only where punctuation is followed by a space, so "2.5 m" stays whole.
+  const sentences = hook.trim().split(/(?<=[.!?…])\s+/);
+  const two = sentences.slice(-2).join(" ");
+  return two.length > 0 && two.length <= 170 ? two : mystery;
+}
+
+/**
+ * The hero shows the method instead of explaining it: one line, then the first
+ * mystery to solve (for a student, the module they're on or the next one),
+ * then the whole path as a route map.
+ */
 function Hero({
   tr,
   signedIn,
-  sampleHref,
-  doing,
-  states,
+  count,
+  featured,
+  stations,
+  showHere,
 }: {
   tr: TR;
   signedIn: boolean;
-  sampleHref: string;
-  doing: CatalogueItem[];
-  states: Record<string, CardState>;
+  count: number;
+  featured?: { item: CatalogueItem; teaser: string; state?: CardState; mode: FeatureMode; more: number };
+  stations: Station[];
+  showHere: boolean;
 }) {
+  const f = featured;
+  const stepHref = f ? `/modules/${f.item.id}/${f.state?.nextStepId ?? f.item.firstStepId}` : "/modules";
   return (
     <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-16 sm:pb-16">
       <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{tr("academy.eyebrow")}</p>
       <h1 className="mt-4 max-w-4xl text-[2.75rem] leading-[1] font-semibold tracking-[-0.04em] sm:text-7xl">
         {tr("hero.title.a")} <span className="text-primary">{tr("hero.title.b")}</span>
       </h1>
-      {doing.length > 0 ? (
-        <Continue tr={tr} doing={doing} states={states} />
-      ) : (
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/75">{tr("hero.sub")}</p>
-      )}
-      <div className="mt-7 flex flex-wrap gap-3">
-        {signedIn ? (
-          <Link href="/dashboard" className={buttonVariants({ size: "lg", variant: doing.length ? "outline" : "ink" })}>
-            {tr("hero.cta.dashboard")}
-          </Link>
-        ) : (
-          <>
-            {/* Plain <a>: the sign-in route needs a full-page navigation. */}
-            <a href={googleSignInHref("/modules")} className={buttonVariants({ size: "lg", variant: "ink" })}>
-              {tr("hero.cta.signup")}
-            </a>
-            <Link href={sampleHref} className={buttonVariants({ size: "lg", variant: "outline" })}>
-              {tr("hero.cta.sample")}
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-foreground/75">{tr("hero.sub").replace("{n}", String(count))}</p>
+
+      {f && (
+        <div className="mt-8 max-w-2xl rounded-lg border border-border bg-card p-5 sm:p-6">
+          <p className="font-mono text-xs tracking-[0.08em] text-primary uppercase">
+            {tr(f.mode === "continue" ? "hero.feature.continue" : f.mode === "next" ? "hero.feature.next" : "hero.feature.start")} · {f.item.title}
+          </p>
+          <p className="mt-3 text-xl leading-snug font-semibold sm:text-2xl">“{f.teaser}”</p>
+          {f.mode === "continue" && f.state && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {tr("continue.progress").replace("{done}", String(f.state.stepsDone)).replace("{total}", String(f.state.stepsTotal))}
+            </p>
+          )}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {signedIn ? (
+              <>
+                <Link href={f.mode === "continue" ? stepHref : `/modules/${f.item.id}`} className={buttonVariants({ size: "lg", variant: "ink" })}>
+                  {tr(f.mode === "continue" ? "hero.cta.continue" : "hero.cta.build")}
+                  <ArrowRightIcon aria-hidden className="size-4" />
+                </Link>
+                <Link href="/dashboard" className={buttonVariants({ size: "lg", variant: "outline" })}>
+                  {tr("hero.cta.dashboard")}
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href={`/modules/${f.item.id}`} className={buttonVariants({ size: "lg", variant: "ink" })}>
+                  {tr("hero.cta.build")}
+                  <ArrowRightIcon aria-hidden className="size-4" />
+                </Link>
+                {/* Plain <a>: the sign-in route needs a full-page navigation. */}
+                <a href={googleSignInHref("/modules")} className={buttonVariants({ size: "lg", variant: "outline" })}>
+                  {tr("hero.cta.signup")}
+                </a>
+              </>
+            )}
+          </div>
+          {f.more > 0 && (
+            <Link href="/modules?progress=active" className="mt-4 inline-block text-sm font-medium text-primary">
+              {tr("hero.more").replace("{n}", String(f.more))}
             </Link>
-          </>
-        )}
-      </div>
-      <div className="mt-8 max-w-2xl">
-        <HeaderSearch size="lg" shortcut />
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted-foreground">{tr("finder.popular")}</span>
-          {POPULAR.map((q) => (
-            <Link key={q} href={`/modules?q=${encodeURIComponent(q)}`} className="rounded-full border border-border bg-card px-3 py-1 transition-colors hover:border-foreground/40">
-              {q}
-            </Link>
-          ))}
+          )}
         </div>
-      </div>
+      )}
+
+      {stations.length > 0 && <RouteMap tr={tr} stations={stations} showHere={showHere} />}
     </section>
   );
 }
 
-/** Where a signed-in student stopped: up to three modules, each a link to its next step. */
-function Continue({ tr, doing, states }: { tr: TR; doing: CatalogueItem[]; states: Record<string, CardState> }) {
+/**
+ * The project path as a route map, like a light-rail line: one station per
+ * stage, each a link to that stage below. Signed in, finished stages fill in
+ * and the stage the student is on is marked.
+ */
+function RouteMap({ tr, stations, showHere }: { tr: TR; stations: Station[]; showHere: boolean }) {
   return (
-    <div className="mt-6 max-w-2xl">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-lg font-semibold">{tr("rows.continue")}</h2>
-        {doing.length > 3 && (
-          <Link href="/modules?progress=active" className="text-sm font-medium text-primary">
-            {tr("continue.all")}
-          </Link>
-        )}
-      </div>
-      <ul className="mt-3 divide-y divide-border rounded-lg border border-border bg-card">
-        {doing.slice(0, 3).map((m) => {
-          const s = states[m.id];
-          return (
-            <li key={m.id}>
-              <Link
-                href={`/modules/${m.id}/${s?.nextStepId ?? m.firstStepId}`}
-                className="group flex min-h-14 items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-muted"
+    <nav aria-label={tr("map.label")} className="mt-10 -mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+      <ol className="relative flex min-w-[42rem] justify-between">
+        {/* The line through the stations. */}
+        <span aria-hidden className="absolute top-[0.6875rem] right-[calc(100%/14)] left-[calc(100%/14)] h-0.5 bg-border" />
+        {stations.map((st, i) => (
+          <li key={st.id} className="relative flex-1">
+            <a href={`#stage-${st.id}`} className="group flex flex-col items-center text-center">
+              <span
+                aria-hidden
+                className={cn(
+                  "relative z-10 flex size-6 items-center justify-center rounded-full border-2 bg-background transition-colors group-hover:border-primary",
+                  st.done ? "border-primary bg-primary text-primary-foreground" : "border-foreground/30",
+                  showHere && st.here && !st.done && "border-primary ring-4 ring-primary/20"
+                )}
               >
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{m.title}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {tr("continue.progress").replace("{done}", String(s?.stepsDone ?? 0)).replace("{total}", String(s?.stepsTotal ?? m.stepCount))}
-                  </span>
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
-                  {tr("continue.go")} <ArrowRightIcon aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                {st.done ? <Check className="size-3.5" strokeWidth={3} /> : showHere && st.here ? <span className="size-2 rounded-full bg-primary" /> : null}
+              </span>
+              <span className="mt-2 px-1 text-sm leading-tight font-medium group-hover:text-primary">{st.title}</span>
+              <span className="mt-0.5 font-mono text-xs text-muted-foreground">
+                {i + 1} · {tr("map.builds").replace("{n}", String(st.count))}
+              </span>
+              {showHere && st.here && <span className="mt-1 text-xs font-medium text-primary">{tr("map.here")}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -210,21 +260,17 @@ function PathSection({
   return (
     <section id="path" className="scroll-mt-20 border-t border-border bg-card">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <SectionLabel n="01">{tr("label.path")}</SectionLabel>
-            <h2 className="mt-4 max-w-3xl text-3xl leading-tight font-semibold sm:text-5xl">{tr("path.title")}</h2>
-            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{tr("path.sub")}</p>
-          </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-6">
+          <SectionLabel n="01">{tr("label.path")}</SectionLabel>
           <Link href="/modules" className="inline-flex items-center gap-2 font-medium text-primary">
             {tr("showcase.all").replace("{n}", String(byId.size))}
             <ArrowRightIcon className="size-4" />
           </Link>
         </div>
 
-        <ol className="mt-12 space-y-12">
+        <ol className="mt-8 space-y-12">
           {path.map((stage, si) => (
-            <li key={stage.id}>
+            <li key={stage.id} id={`stage-${stage.id}`} className="scroll-mt-24">
               <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
                 {tr("path.stage")} {si + 1}
               </p>
