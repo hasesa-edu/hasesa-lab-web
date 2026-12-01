@@ -1,9 +1,11 @@
 # Hasesa Academy — Hands-on Science Modules for Ethiopian Students — Requirements
 
-**Version:** 1.5 (Draft)
+**Version:** 1.6 (Draft)
 **Date:** 2026-12-01
 **Owner:** TBD
 
+> **v1.6 change:** Project first. The Academy page leads with a **project path**: the 26 pilot modules in a suggested order, in six stages, where each build brings in the theory it needs. The textbook units become a secondary lookup, the dashboard suggests the next modules on the path, and each module ends by showing the textbook sections it used (FR-34).
+>
 > **v1.5 change:** The Academy page lists every pilot module under its Grade 9 Physics textbook unit, puts sign-up and a free unit in the hero, starts signed-in students with where they stopped, and drops the Parents section (its guide point is now an FAQ) (FR-34).
 >
 > **v1.4 change:** Locked modules are now hidden on the website instead of listed with a Coming soon badge (FR-41); showing modules nobody can start was confusing.
@@ -165,7 +167,7 @@ Students today rely on YouTube demos (generic, often needing lab equipment they 
 
 ### 5.8 Website & Brand
 - **FR-33** **Home page (`/`)** presents Hasesa, in this order: the thesis (with the ሐሰሳ "exploration" eyebrow), *Why now* (then / now / next), *What we're exploring* (six open questions, each tagged *Testing* when the Academy is trying an answer or *Open*), *How we work* (try it with real students, keep what works, bring it to schools) and *Our first program* (a card linking to the Academy).
-- **FR-34** **Academy page (`/academy`)**, in this order: the hero with **Sign up with Google** and **Try a free unit** buttons (signed in: **Go to my dashboard**, and up to three in-progress modules, each linking to its next step), then the large search with popular searches; then **every pilot module, grouped by Grade 9 Physics textbook unit** (each module's `textbookUnit` in hasesa-api), with a bar of unit links and the sections each unit covers; then "Try one" (a free problem); then, for visitors only, how a module works (with the Dewey quote), the FAQ for parents (also published as FAQPage structured data), partners and a final sign-up block.
+- **FR-34** **Academy page (`/academy`)**, project first, in this order: the hero with **Sign up with Google** and **Try a free unit** buttons (signed in: **Go to my dashboard**, and up to three in-progress modules, each linking to its next step), then the large search with popular searches; then **the project path** (hasesa-api `content/path.md`): every pilot module in a suggested order, in stages, each with one line on what it adds; signed in, finished modules are ticked and the next one is marked; then **"Studying this in class?"**, the seven Grade 9 Physics textbook units as a lookup, each opening to the modules that teach it (each module's `textbookUnit`); then "Try one" (a free problem); then, for visitors only, how a module works (with the Dewey quote), the FAQ for parents (also published as FAQPage structured data), partners and a final sign-up block. The dashboard's suggestions follow the path from where the student is, and each module's finish step lists the textbook sections the student just used.
 - **FR-35** **Navigation** depends on sign-in: visitors see **Academy**; signed-in students see **Modules** and **My dashboard**; guides also see **Student tracker**.
 - **FR-36** **Footer:** on `/` and `/academy`, a full footer on one 12-column grid, left-aligned at every width: the logo with a short contact note (the goal of reaching schools in Ethiopia and beyond, and an invitation to get in touch); an **Explore** column (Hasesa, The Academy, Modules); and a **Get in touch** column with the `NEXT_PUBLIC_CONTACT_EMAIL` address and the social links in `SOCIAL_LINKS` (`lib/brand.ts`), hidden when both are empty; the Explore column also links to the Academy FAQ. Below it, a thin bar with ©, the motto and the legal links. Other pages show only that bar, with the logo.
 - **FR-37** **Copy** lives in `lib/i18n.ts` and must match the facts: online sign-up is free and opens everything during the pilot, while an Academy place costs 12,000 ETB a year; content and curriculum tags are described as drafts until reviewed; partners are named only for what they actually did.

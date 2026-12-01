@@ -1,6 +1,6 @@
 import "server-only";
 import { loadBundle, moduleCurriculum, moduleUnits, type Content } from "./load";
-import type { Concept, ConceptSummary, Module, ModuleSummary, Problem, Step } from "./types";
+import type { Concept, ConceptSummary, Module, ModuleSummary, PathStage, Problem, Step } from "./types";
 
 export type * from "./types";
 export { moduleUnits };
@@ -27,6 +27,17 @@ export function getModule(id: string): Module | undefined {
 /** Any module, open or locked. Only for records that must outlive the pilot (certificates). */
 export function getAnyModule(id: string): Module | undefined {
   return content().modules.find((m) => m.id === id);
+}
+
+/**
+ * The project path: the suggested order of the open modules, in stages
+ * (project first; each build brings in the theory it needs). The API checks
+ * that every open module is on it once; this also drops anything not open.
+ */
+export function getPath(): PathStage[] {
+  return content()
+    .path.map((s) => ({ ...s, modules: s.modules.filter((x) => getModule(x.module)) }))
+    .filter((s) => s.modules.length > 0);
 }
 
 export function getStep(moduleId: string, stepId: string): { module: Module; step: Step; index: number } | undefined {

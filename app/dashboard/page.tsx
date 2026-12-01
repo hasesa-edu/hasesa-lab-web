@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpen, ClipboardList, GraduationCap, MessageSquareQuote } from "lucide-react";
-import { getConcept, getModule, getModules, summarize } from "@/lib/content";
+import { getConcept, getModule, getModules, getPath, summarize } from "@/lib/content";
 import { getAccess, hasFullAccess } from "@/lib/access";
 import { myStudentState } from "@/lib/my-progress";
 import { getUserDTO } from "@/lib/auth/users";
@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { CardGrid, ModuleCard } from "@/components/module/ModuleCard";
 import { CardRow } from "@/components/module/CardRow";
-import { type Viewer, catalogueItem, suggestModules } from "@/lib/catalogue";
+import { type Viewer, catalogueItem, followPath, suggestModules } from "@/lib/catalogue";
 import { FeedbackItem } from "@/components/module/FeedbackItem";
 import { EnrolCard, SectionTitle, UnitStatusPill } from "@/components/module/ui";
 
@@ -42,7 +42,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const byId = new Map(items.map((i) => [i.id, i]));
   const states = cardStates(modules, state);
   const viewer: Viewer = hasFullAccess(access) ? "full" : "limited";
-  const suggestions = suggestModules(items, Object.fromEntries(progress.map(({ m, p }) => [m.id, p.status])), 8);
+  // What next: the project path, from where the student is (or by level if there's no path).
+  const statusById = Object.fromEntries(progress.map(({ m, p }) => [m.id, p.status]));
+  const pathOrder = getPath().flatMap((s) => s.modules.map((x) => x.module));
+  const suggestions = pathOrder.length ? followPath(items, pathOrder, statusById, 8) : suggestModules(items, statusById, 8);
 
   // My modules, in tabs. The tab lives in the URL so the page renders on the server.
   const tabs: { key: Tab; label: string; items: typeof items }[] = [
@@ -164,11 +167,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         {suggestions.length > 0 && (
           <CardRow
-            title={active.length || completed.length ? "Recommended for you" : "Start here"}
+            title={active.length || completed.length ? "Next on your path" : "Start here"}
             sub={
               active.length || completed.length
-                ? "Picked from your level and the subjects you've tried. You can start any module."
-                : "A few beginner modules to start with. You can start any module."
+                ? "The next builds on the project path, from where you are. You can start any module."
+                : "The first builds on the project path. You can start any module."
             }
             seeAll={{ href: "/modules", label: `Browse all ${modules.length}` }}
           >

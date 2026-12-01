@@ -4,35 +4,36 @@ import Link from "next/link";
 import { useLocale } from "@/components/LocaleProvider";
 import { googleSignInHref } from "@/components/GoogleButton";
 import type { t as Dict } from "@/lib/i18n";
-import type { ModuleSummary } from "@/lib/content/types";
+import type { ModuleSummary, PathStage } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
-import { ModuleCard } from "@/components/module/ModuleCard";
-import { CardRow } from "@/components/module/CardRow";
 import { HeaderSearch } from "@/components/HeaderSearch";
-import { type CardState, type CatalogueItem, type Viewer, catalogueItem, modulesByUnit } from "@/lib/catalogue";
+import { type CardState, type CatalogueItem, type Viewer, catalogueItem, followPath, modulesByUnit } from "@/lib/catalogue";
 import { SolveIt, type Challenge } from "../landing/SolveIt";
 import { Partners } from "../landing/Partners";
 import { SectionLabel } from "../landing/SectionLabel";
-import { ArrowRightIcon, PlusIcon } from "lucide-react";
+import { ArrowRightIcon, Check, PlusIcon } from "lucide-react";
 import { FAQ_KEYS } from "./faq";
 
 type Key = keyof typeof Dict;
 type TR = (k: Key) => string;
 
-// The Academy's page (/academy). The hero has the two things a visitor does
-// (sign up, try a free unit) and, for a student, where they stopped. The
-// modules are grouped by the Grade 9 Physics textbook unit they teach, so a
-// student finds what they're studying in class. Signed-in students skip the
-// sections that explain the Academy to newcomers.
+// The Academy's page (/academy). Project first: the main way in is the project
+// path, every pilot module in a suggested order where each build brings in the
+// theory it needs. The Grade 9 Physics textbook units are a lookup beside it
+// ("Studying this in class?"). The hero has the two things a visitor does (sign
+// up, try a free unit) and, for a student, where they stopped. Signed-in
+// students skip the sections that explain the Academy to newcomers.
 
 export function AcademyClient({
   modules,
+  path,
   states,
   viewer,
   challenge,
 }: {
   modules: ModuleSummary[];
+  path: PathStage[];
   states: Record<string, CardState>;
   viewer: Viewer;
   challenge: Challenge | null;
@@ -48,11 +49,12 @@ export function AcademyClient({
   return (
     <div className="bg-background">
       <Hero tr={tr} signedIn={signedIn} sampleHref={sampleHref} doing={doing} states={states} />
-      <Modules tr={tr} items={items} info={info} states={states} viewer={viewer} />
+      <PathSection tr={tr} path={path} byId={new Map(items.map((m) => [m.id, m]))} states={states} viewer={viewer} />
+      <UnitLookup tr={tr} items={items} info={info} />
       {challenge && (
         <section className="border-t border-border">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-            <SectionLabel n="02" className="mb-6">{tr("label.solve")}</SectionLabel>
+            <SectionLabel n="03" className="mb-6">{tr("label.solve")}</SectionLabel>
             <SolveIt
               challenge={challenge}
               labels={{
@@ -180,71 +182,145 @@ function Continue({ tr, doing, states }: { tr: TR; doing: CatalogueItem[]; state
   );
 }
 
-/* ───────────────────────────  MODULES  ─────────────────────────── */
+/* ────────────────────────────  PATH  ──────────────────────────── */
 
-/** Every pilot module, grouped by the textbook unit it teaches, with a jump bar to each unit. */
-function Modules({
+/**
+ * The main way in: every pilot module in the suggested order, in stages.
+ * Each build brings in the theory it needs. Signed in, finished modules are
+ * ticked and the next one on the path is marked.
+ */
+function PathSection({
   tr,
-  items,
-  info,
+  path,
+  byId,
   states,
   viewer,
 }: {
   tr: TR;
-  items: CatalogueItem[];
-  info: Parameters<typeof modulesByUnit>[1];
+  path: PathStage[];
+  byId: Map<string, CatalogueItem>;
   states: Record<string, CardState>;
   viewer: Viewer;
 }) {
-  const units = modulesByUnit(items, info);
-  const sections = new Set(units.flatMap((u) => u.sections)).size;
+  const order = path.flatMap((s) => s.modules.map((x) => x.module));
+  const status = (id: string) => (viewer === "full" ? (states[id]?.status ?? "not-started") : "not-started");
+  const next = followPath([...byId.values()], order, Object.fromEntries(order.map((id) => [id, status(id)])), 1)[0]?.id;
+  let n = 0;
 
   return (
-    <section className="border-t border-border bg-card">
+    <section id="path" className="scroll-mt-20 border-t border-border bg-card">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <SectionLabel n="01">{tr("label.modules")}</SectionLabel>
-            <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-5xl">{tr("units.title")}</h2>
-            <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-              {tr("units.sub")
-                .replace("{modules}", String(items.length))
-                .replace("{units}", String(units.length))
-                .replace("{sections}", String(sections))}
-            </p>
+            <SectionLabel n="01">{tr("label.path")}</SectionLabel>
+            <h2 className="mt-4 max-w-3xl text-3xl leading-tight font-semibold sm:text-5xl">{tr("path.title")}</h2>
+            <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{tr("path.sub")}</p>
           </div>
           <Link href="/modules" className="inline-flex items-center gap-2 font-medium text-primary">
-            {tr("showcase.all").replace("{n}", String(items.length))}
+            {tr("showcase.all").replace("{n}", String(byId.size))}
             <ArrowRightIcon className="size-4" />
           </Link>
         </div>
 
-        <nav aria-label={tr("units.jump")} className="mt-8 flex flex-wrap gap-2">
-          {units.map((u) => (
-            <a
-              key={u.n}
-              href={`#unit-${u.n}`}
-              className="rounded-full border border-border bg-background px-3 py-1.5 text-sm transition-colors hover:border-foreground/40"
-            >
-              <span className="font-mono text-muted-foreground">{u.n}</span> {u.title}
-            </a>
+        <ol className="mt-12 space-y-12">
+          {path.map((stage, si) => (
+            <li key={stage.id}>
+              <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+                {tr("path.stage")} {si + 1}
+              </p>
+              <h3 className="mt-1 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{stage.title}</h3>
+              <p className="mt-1 max-w-2xl text-muted-foreground">{stage.summary}</p>
+              <ol className="mt-5 grid gap-3 md:grid-cols-2">
+                {stage.modules.map(({ module: id, why }) => {
+                  const m = byId.get(id);
+                  if (!m) return null;
+                  n += 1;
+                  const st = status(id);
+                  const isNext = id === next;
+                  return (
+                    <li key={id}>
+                      <Link
+                        href={`/modules/${id}`}
+                        className={cn(
+                          "group flex h-full gap-4 rounded-lg border bg-background p-4 transition-colors hover:border-foreground/40",
+                          isNext ? "border-primary ring-1 ring-primary" : "border-border"
+                        )}
+                      >
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "flex size-9 shrink-0 items-center justify-center rounded-full border font-mono text-sm tabular-nums",
+                            st === "completed" ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"
+                          )}
+                        >
+                          {st === "completed" ? <Check className="size-4" strokeWidth={3} /> : n}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="font-semibold group-hover:text-primary">{m.title}</span>
+                            {isNext && (
+                              <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                                {viewer === "full" && order.some((x) => status(x) !== "not-started") ? tr("path.next") : tr("path.start")}
+                              </span>
+                            )}
+                            {st === "active" && <span className="text-xs font-medium text-primary">{tr("path.active")}</span>}
+                          </span>
+                          <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{why}</span>
+                          <span className="mt-2 block font-mono text-xs text-muted-foreground">
+                            {m.hours} {tr("showcase.hours")} · {m.stepCount} {tr("showcase.steps")}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </li>
           ))}
-        </nav>
+        </ol>
+      </div>
+    </section>
+  );
+}
 
-        <div className="mt-12 space-y-14">
+/* ────────────────────────  TEXTBOOK LOOKUP  ──────────────────────── */
+
+/** "Studying this in class?": the textbook units, each with the modules that teach it. Secondary to the path. */
+function UnitLookup({ tr, items, info }: { tr: TR; items: CatalogueItem[]; info: Parameters<typeof modulesByUnit>[1] }) {
+  const units = modulesByUnit(items, info);
+  if (!units.length) return null;
+  return (
+    <section id="textbook" className="scroll-mt-20 border-t border-border">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-20 lg:grid-cols-[1fr_2fr]">
+        <div>
+          <SectionLabel n="02">{tr("label.textbook")}</SectionLabel>
+          <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-4xl">{tr("units.title")}</h2>
+          <p className="mt-3 text-muted-foreground">{tr("units.sub")}</p>
+        </div>
+        <div className="border-t border-border">
           {units.map((u) => (
-            <div key={u.n} id={`unit-${u.n}`} className="scroll-mt-24">
-              <CardRow
-                title={`${tr("units.unit")} ${u.n} · ${u.title}`}
-                sub={`${tr("units.sections")} ${u.sections.join(", ")}`}
-              >
+            <details key={u.n} id={`unit-${u.n}`} className="group scroll-mt-24 border-b border-border">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0">
+                  <span className="block font-semibold">
+                    {tr("units.unit")} {u.n} · {u.title}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    {u.modules.length === 1 ? tr("units.one") : tr("units.count").replace("{n}", String(u.modules.length))} · {tr("units.sections")} {u.sections.join(", ")}
+                  </span>
+                </span>
+                <PlusIcon aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" />
+              </summary>
+              <ul className="flex flex-wrap gap-2 pb-5">
                 {u.modules.map((m) => (
                   <li key={m.id}>
-                    <ModuleCard item={m} state={states[m.id]} viewer={viewer} />
+                    <Link href={`/modules/${m.id}`} className="inline-block rounded-full border border-border bg-card px-3 py-1.5 text-sm transition-colors hover:border-foreground/40">
+                      {m.title}
+                    </Link>
                   </li>
                 ))}
-              </CardRow>
-            </div>
+              </ul>
+            </details>
           ))}
         </div>
       </div>
@@ -264,7 +340,7 @@ function HowItWorks({ tr }: { tr: TR }) {
   return (
     <section className="border-t border-border">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-        <SectionLabel n="03">{tr("label.method")}</SectionLabel>
+        <SectionLabel n="04">{tr("label.method")}</SectionLabel>
         <h2 className="mt-4 max-w-3xl text-3xl leading-tight font-semibold sm:text-5xl">{tr("how.title")}</h2>
         {/* The idea the pilot tests, in Dewey's own words (Democracy and Education, ch. 12). */}
         <figure className="mt-6 max-w-2xl border-l border-input pl-5">
@@ -294,7 +370,7 @@ function Faq({ tr }: { tr: TR }) {
     <section id="faq" className="scroll-mt-20 border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1fr_2fr]">
         <div>
-          <SectionLabel n="04">{tr("label.faq")}</SectionLabel>
+          <SectionLabel n="05">{tr("label.faq")}</SectionLabel>
           <h2 className="mt-4 text-3xl leading-tight font-semibold sm:text-5xl">{tr("faq.title")}</h2>
         </div>
         <div className="border-t border-border">

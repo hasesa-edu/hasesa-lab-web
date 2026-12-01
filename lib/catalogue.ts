@@ -275,3 +275,24 @@ export function modulesByUnit<T extends CatalogueItem>(
     .sort(([a], [b]) => a - b)
     .map(([n, u]) => ({ n, title: u.title, sections: [...u.sections].sort(bySection), modules: sorted.filter((m) => u.ids.has(m.id)) }));
 }
+
+/**
+ * What to do next, following the project path: the modules not started yet,
+ * in path order, starting after the furthest module the student has started
+ * or finished (then wrapping round to any they skipped). Modules not on the
+ * path come last, in their given order.
+ */
+export function followPath<T extends CatalogueItem>(items: T[], order: string[], status: Record<string, Status>, count = 4): T[] {
+  const at = new Map(order.map((id, i) => [id, i]));
+  const touched = items.filter((m) => (status[m.id] ?? "not-started") !== "not-started" && at.has(m.id));
+  const furthest = touched.length ? Math.max(...touched.map((m) => at.get(m.id)!)) : -1;
+  const rank = (m: T) => {
+    const p = at.get(m.id);
+    if (p === undefined) return 2 * order.length + items.indexOf(m); // not on the path: last
+    return p > furthest ? p - furthest : p + order.length; // ahead first, then skipped ones
+  };
+  return items
+    .filter((m) => !m.locked && (status[m.id] ?? "not-started") === "not-started")
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, count);
+}
