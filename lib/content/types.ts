@@ -101,6 +101,8 @@ export type Module = {
   featured: boolean;
   /** Listed with its overview, but not open in the Grade 9 Physics pilot. */
   locked?: boolean;
+  /** The Grade 9 Physics textbook unit (1–7) it mainly teaches; the Academy page lists it there. */
+  textbookUnit?: number;
   body: string;
   steps: Step[];
   /** The guide's version (guide.md). Only ever sent to guides. */
@@ -126,6 +128,7 @@ export type ModuleSummary = {
   publicSample: { id: string; title: string };
   featured: boolean;
   locked: boolean;
+  textbookUnit?: number;
 };
 
 export type ConceptSummary = { id: string; title: string; summary: string; problemCount: number };

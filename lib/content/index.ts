@@ -78,6 +78,7 @@ export function summarize(m: Module): ModuleSummary {
     publicSample: { id: sample.id, title: sample.title },
     featured: m.featured,
     locked: !!m.locked,
+    textbookUnit: m.textbookUnit,
   };
 }
 
