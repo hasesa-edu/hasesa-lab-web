@@ -25,7 +25,16 @@ type Result = { correct: boolean; explanation: string; answer: string };
  * by /api/attempts like any practice problem, so the answer never reaches the
  * browser first. Learning by doing, from the first screen.
  */
-export function SolveIt({ challenge, labels }: { challenge: Challenge; labels: Record<"eyebrow" | "title" | "check" | "solved" | "wrong" | "open" | "more" | "tryAgain", string> }) {
+export function SolveIt({
+  challenge,
+  labels,
+  bare = false,
+}: {
+  challenge: Challenge;
+  labels: Record<"eyebrow" | "title" | "check" | "solved" | "wrong" | "open" | "more" | "tryAgain", string>;
+  /** Only the problem itself, without the heading column (when it sits inside another section). */
+  bare?: boolean;
+}) {
   const { problem } = challenge;
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,9 +63,9 @@ export function SolveIt({ challenge, labels }: { challenge: Challenge; labels: R
   return (
     <div
       key={wrongs}
-      className={cn("relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14", wrongs > 0 && !solved && "shake")}
+      className={cn("relative grid gap-8", !bare && "lg:grid-cols-[0.9fr_1.1fr] lg:gap-14", wrongs > 0 && !solved && "shake")}
     >
-      <div>
+      <div className={cn(bare && "hidden")}>
         <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">{labels.title}</h2>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
           {labels.eyebrow}{" "}

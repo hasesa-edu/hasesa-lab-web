@@ -9,7 +9,7 @@ import { cardStates } from "@/lib/summary";
 import { hasFullAccess } from "@/lib/access";
 import type { Viewer } from "@/lib/catalogue";
 import { FAQ_KEYS } from "./faq";
-import { AcademyClient } from "./AcademyClient";
+import { AcademyClient, type InsideModule } from "./AcademyClient";
 
 // The hero's "Can you solve it?" problem: the see-saw from Lever Lift (Grade 9 Physics, simple machines).
 const CHALLENGE = { unitId: "levers-and-moments", problemId: "seesaw-balance", moduleId: "lever-lift", hint: "Balanced means the moments match: force × distance on each side." };
@@ -26,6 +26,21 @@ function pickChallenge(): Challenge | null {
   const c = m && getConcept(m.publicSample);
   const p = c && (clientProblems(c).find((x) => x.type === "numeric") ?? clientProblems(c)[0]);
   return m && c && p ? { unitId: c.id, unitTitle: c.title, problem: p, moduleId: m.id, moduleTitle: m.title } : null;
+}
+
+/** The module "Inside one module" walks through: the one "Try one" comes from. */
+function insideModule(): InsideModule | null {
+  const m = getModule(CHALLENGE.moduleId) ?? getModules()[0];
+  if (!m) return null;
+  return {
+    id: m.id,
+    title: m.title,
+    hook: m.hook,
+    whatYouBuild: m.whatYouBuild,
+    hours: m.hours,
+    steps: m.steps.map((s) => s.title),
+    signoff: m.signoff.map((x) => x.text),
+  };
 }
 
 const TITLE = "Hasesa Academy · Hands-on science for teenagers";
@@ -54,7 +69,7 @@ export default async function AcademyPage() {
   return (
     <>
       <JsonLd data={faqJsonLd} />
-      <AcademyClient modules={modules.map(summarize)} path={getPath()} states={cardStates(modules, state)} viewer={viewer} challenge={pickChallenge()} />
+      <AcademyClient modules={modules.map(summarize)} path={getPath()} inside={insideModule()} states={cardStates(modules, state)} viewer={viewer} challenge={pickChallenge()} />
     </>
   );
 }
