@@ -1,22 +1,16 @@
 import "server-only";
-import fs from "node:fs";
-import { BUNDLE_FILE, loadBundle, loadContent, moduleCurriculum, moduleUnits, type Content } from "./load";
+import { loadBundle, moduleCurriculum, moduleUnits, type Content } from "./load";
 import type { Concept, ConceptSummary, Module, ModuleSummary, Problem, Step } from "./types";
 
 export type * from "./types";
 export { moduleUnits };
 export { clientProblems } from "./grade";
 
-// Parsed once per server instance. Built with CONTENT_FROM_API=1, the content
-// comes from hasesa-api (downloaded at build time); otherwise from content/.
-// In development the Markdown is re-read on every call so edits show up
-// without a restart.
+// The content lives in hasesa-api. It is downloaded before each build (and
+// each `npm run dev`) and parsed once per server instance.
 let cache: Content | null = null;
 function content(): Content {
-  if (cache) return cache;
-  if (fs.existsSync(BUNDLE_FILE)) return (cache = loadBundle());
-  if (process.env.NODE_ENV === "development") return loadContent();
-  return (cache = loadContent());
+  return (cache ??= loadBundle());
 }
 
 export function getModules(): Module[] {

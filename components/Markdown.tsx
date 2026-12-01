@@ -14,7 +14,7 @@ const COMPONENTS = {
   ),
 };
 
-/** Markdown with GFM tables and KaTeX maths, for content/ files. */
+/** Markdown with GFM tables and KaTeX maths, for course content. */
 export function Markdown({
   children,
   className,

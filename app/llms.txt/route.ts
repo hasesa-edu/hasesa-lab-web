@@ -2,7 +2,7 @@ import { getConcepts, getModules } from "@/lib/content";
 import { ORG_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import { LEVELS } from "@/lib/disciplines";
 
-// A plain-text guide to the site for AI tools (https://llmstxt.org). Built from content/ at build time.
+// A plain-text guide to the site for AI tools (https://llmstxt.org). Built from the course content at build time.
 export const dynamic = "force-static";
 
 export function GET() {

@@ -17,7 +17,7 @@ Each module has:
 - **A guide's version**: preparation, timing, answer keys and where students get stuck. Only guides see it.
 - **A sign-off checklist**: the guide ticks it, and the student gets a printable certificate.
 
-Content lives in `content/` as Markdown with YAML frontmatter. See `content/README.md` for the format.
+Content lives in [hasesa-api](https://github.com/hasesa-edu/hasesa-api) (`content/`, Markdown with YAML frontmatter). `scripts/fetch-content.mjs` downloads it before every build and `npm run dev`, which needs `HASESA_CLIENT_SECRET`.
 
 ## Who sees what
 
@@ -78,19 +78,19 @@ Retired routes redirect (see `next.config.js`): `/experiments`, `/lessons` → `
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in DATABASE_URL, SESSION_SECRET, GOOGLE_CLIENT_ID/SECRET, AI_API_KEY
+cp .env.example .env.local   # fill in DATABASE_URL, SESSION_SECRET, AUTH_VIA_API=1, HASESA_CLIENT_SECRET, AI_API_KEY
 npm run dev
-npm test                     # content validation + unit tests
+npm test                     # unit tests (content is validated in hasesa-api)
 ```
 
 To create or update the tables, run `uv run alembic upgrade head` in hasesa-api against the same `DATABASE_URL` (use a Neon branch, not production).
 
-Open [http://localhost:3000](http://localhost:3000). For Google sign-in, register `http://localhost:3000/api/auth/google/callback` as a redirect URI on your OAuth client.
+Open [http://localhost:3000](http://localhost:3000). Sign-in goes through Hasesa Accounts (hasesa-api), so `http://localhost:3000` must be one of the `hasesa-web` client's allowed redirect URIs there.
 
 ## Deploying to Vercel
 
 1. Import the repo on [vercel.com/new](https://vercel.com/new).
-2. Set the env vars from `.env.example` (including `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL`), and add `<site>/api/auth/google/callback` to the Google OAuth client.
+2. Set the env vars from `.env.example` (including `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL`).
 3. Schema changes are made in hasesa-api as Alembic migrations, which its deploy runs against production. Don't run `drizzle-kit push` against production: it could drop the API's tables. When a migration changes a table this app uses, update `lib/db/schema.ts` to match.
 
 ## Not built yet
