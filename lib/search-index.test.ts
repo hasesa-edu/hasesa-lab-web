@@ -19,6 +19,7 @@ describe("search index", () => {
     hours: m.hours,
     stepCount: m.steps.length,
     featured: m.featured,
+    locked: !!m.locked,
     firstStepId: m.steps[0].id,
     sampleId: m.publicSample,
   }));
@@ -30,7 +31,7 @@ describe("search index", () => {
   });
 
   it("carries only public fields", () => {
-    for (const m of index.modules) expect(Object.keys(m).sort()).toEqual(["disciplines", "hours", "id", "level", "mystery", "tagline", "title"]);
+    for (const m of index.modules) expect(Object.keys(m).sort()).toEqual(["disciplines", "hours", "id", "level", "locked", "mystery", "tagline", "title"]);
     for (const u of index.units) expect(Object.keys(u).sort()).toEqual(["id", "summary", "title"]);
     const text = JSON.stringify(index);
     for (const m of modules) expect(text).not.toContain(m.guide.slice(0, 80));

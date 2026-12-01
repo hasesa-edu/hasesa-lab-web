@@ -42,6 +42,8 @@ export default async function StepPage({ params }: Props) {
   const found = getStep(id, stepId);
   if (!found) notFound();
   const { module: m, step, index } = found;
+  // Outside the pilot, a module shows its overview only.
+  if (m.locked) redirect(`/modules/${id}`);
   const { access, state } = await getViewer();
   if (!access.userId) redirect(`/login?next=${encodeURIComponent(`/modules/${id}/${stepId}`)}`);
   if (!hasFullAccess(access)) redirect(`/modules/${id}`);

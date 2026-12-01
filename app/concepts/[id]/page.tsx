@@ -36,8 +36,9 @@ export default async function ConceptPage({ params, searchParams }: Props) {
   const c = getConcept(id);
   if (!c) notFound();
   const { access, state } = await getViewer();
-  const full = hasFullAccess(access);
-  if (!c.public && !full) {
+  // A unit only locked modules use isn't open in the pilot: title and summary only.
+  const full = hasFullAccess(access) && !c.locked;
+  if (!c.public && !full && !c.locked) {
     if (!access.userId) redirect(`/login?next=${encodeURIComponent(`/concepts/${id}`)}`);
   }
 
@@ -63,7 +64,13 @@ export default async function ConceptPage({ params, searchParams }: Props) {
           </div>
         </header>
         <div className="mx-auto max-w-6xl px-4 [&>*]:max-w-3xl py-10">
-          <EnrolCard signedIn={!!access.userId} next={`/concepts/${c.id}`} />
+          {c.locked ? (
+            <p className="text-muted-foreground">
+              The Academy pilot covers Grade 9 Physics first. This unit opens later, with the modules that use it.
+            </p>
+          ) : (
+            <EnrolCard signedIn={!!access.userId} next={`/concepts/${c.id}`} />
+          )}
         </div>
       </div>
     );

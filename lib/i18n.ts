@@ -26,10 +26,10 @@ export const t: Dict = {
   "hero.title.a": { en: "See it. Do it." },
   "hero.title.b": { en: "Understand it." },
   "hero.sub": {
-    en: "We understand the world by seeing and doing, more than by reading and memorizing. Hasesa Academy is a pilot testing that idea in science: students aged 13 to 18 start with something real to build or solve, and learn the theory when the work needs it.",
+    en: "We understand the world by seeing and doing, more than by reading and memorizing. Hasesa Academy is a pilot testing that idea in science, starting with Grade 9 Physics: students start with something real to build or solve, and learn the theory when the work needs it.",
   },
   "hero.cta.lessons": { en: "See the modules" },
-  "academy.eyebrow": { en: "Hasesa Academy · a pilot" },
+  "academy.eyebrow": { en: "Hasesa Academy · Grade 9 Physics pilot" },
   "academy.quote": {
     en: "Give the pupils something to do, not something to learn; and the doing is of such a nature as to demand thinking; learning naturally results.",
   },
@@ -117,7 +117,7 @@ export const t: Dict = {
   "how.4.title": { en: "Finish and get signed off" },
   "how.4.body": { en: "Make it work, explain how, and your guide signs you off with a certificate." },
   "showcase.title": { en: "Pick a mystery, build the answer" },
-  "showcase.sub": { en: "From beginner to advanced, 8 to 14 hours each, mixing physics, chemistry, biology, maths and technology. Start anywhere: a beginner module is a good first step." },
+  "showcase.sub": { en: "The pilot starts with Grade 9 Physics: modules that follow the new Grade 9 Physics textbook, from two-hour builds to projects over several sessions. Modules for other subjects are listed as Coming soon." },
   "showcase.hours": { en: "hours" },
   "showcase.steps": { en: "steps" },
   "showcase.all": { en: "See all {n} modules" },
@@ -126,8 +126,8 @@ export const t: Dict = {
   // The Academy hero's finder
   "finder.browse": { en: "Browse" },
   "finder.popular": { en: "Popular:" },
-  "rows.start": { en: "Start here" },
-  "rows.start.sub": { en: "Beginner modules: kitchen-table materials and simple maths." },
+  "rows.start": { en: "Grade 9 Physics" },
+  "rows.start.sub": { en: "Open in the pilot. Each one follows a unit of the new Grade 9 Physics textbook." },
   "rows.continue": { en: "Continue learning" },
   "rows.continue.sub": { en: "Pick up where you stopped." },
   "hero.sample.link": { en: "Or try a free sample unit" },
@@ -135,7 +135,7 @@ export const t: Dict = {
 
   // For parents
   "parents.title": { en: "Fun, and it counts." },
-  "parents.sub": { en: "Every module is mapped to the national curriculum, so what your child builds connects to what they study in class." },
+  "parents.sub": { en: "Every pilot module follows the new Grade 9 Physics textbook, so what your child builds connects to what they study in class. The mapping is a draft until physics teachers check it." },
   "parents.curriculum.title": { en: "curriculum topics, used for real" },
   "parents.curriculum.body": { en: "Each concept unit is tagged with where it appears in the school curriculum." },
   "parents.guide.title": { en: "A guide who follows every student" },
@@ -146,6 +146,8 @@ export const t: Dict = {
   // Academy FAQ (also published as FAQPage structured data)
   "label.faq": { en: "Questions parents ask" },
   "faq.title": { en: "Good to know." },
+  "faq.who.q": { en: "Who is the pilot for?" },
+  "faq.who.a": { en: "Grade 9 students. The pilot follows the new Grade 9 Physics textbook: motion, force and energy, simple machines, oscillation and sound, and temperature. Modules for other subjects and grades are listed as Coming soon and open later." },
   "faq.where.q": { en: "Where do sessions happen?" },
   "faq.where.a": { en: "Hands-on sessions run at our partner schools in Addis Ababa, with a guide. Get in touch to find out about the next sessions." },
   "faq.cost.q": { en: "What does it cost?" },

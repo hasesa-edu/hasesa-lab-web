@@ -21,6 +21,8 @@ export type CatalogueItem = {
   hours: number;
   stepCount: number;
   featured: boolean;
+  /** Not open in the Grade 9 Physics pilot: shown with a "Coming soon" badge. */
+  locked: boolean;
   /** Where Start takes a student. */
   firstStepId: string;
   /** The free public unit, for visitors. */
@@ -38,6 +40,7 @@ export function catalogueItem(m: ModuleSummary): CatalogueItem {
     hours: m.hours,
     stepCount: m.stepCount,
     featured: m.featured,
+    locked: m.locked,
     firstStepId: m.steps[0]?.id ?? "",
     sampleId: m.publicSample.id,
   };
@@ -132,10 +135,10 @@ export function filterModules<T extends CatalogueItem>(items: T[], f: Filters, s
   );
 }
 
-/** A few modules per level for a short preview: featured ones first, then content order. */
+/** A few open modules per level for a short preview: featured ones first, then content order. */
 export function previewModules<T extends CatalogueItem>(items: T[], perLevel = 3): T[] {
   return LEVEL_ORDER.flatMap((level) => {
-    const here = items.filter((m) => m.level === level);
+    const here = items.filter((m) => m.level === level && !m.locked);
     return [...here.filter((m) => m.featured), ...here.filter((m) => !m.featured)].slice(0, perLevel);
   });
 }
@@ -162,13 +165,13 @@ export function suggestModules<T extends CatalogueItem>(items: T[], status: Reco
 
   return items
     .map((m, i) => ({ m, i }))
-    .filter(({ m }) => (status[m.id] ?? "not-started") === "not-started")
+    .filter(({ m }) => !m.locked && (status[m.id] ?? "not-started") === "not-started")
     .sort((a, b) => levelOrder(a.m.level) - levelOrder(b.m.level) || overlap(b.m) - overlap(a.m) || Number(b.m.featured) - Number(a.m.featured) || a.i - b.i)
     .slice(0, count)
     .map(({ m }) => m);
 }
 
-/** Catalogue sort orders. "suggested" is easiest first, featured first within a level. */
+/** Catalogue sort orders. "suggested" is open modules first, then easiest first, featured first within a level. */
 export const SORTS = { suggested: "Suggested", short: "Shortest first", az: "A–Z" } as const;
 export type Sort = keyof typeof SORTS;
 
@@ -180,7 +183,7 @@ export function sortModules<T extends CatalogueItem>(items: T[], sort: Sort): T[
   const rank = (l: Level) => LEVEL_ORDER.indexOf(l);
   const indexed = items.map((m, i) => ({ m, i }));
   const by: Record<Sort, (a: { m: T; i: number }, b: { m: T; i: number }) => number> = {
-    suggested: (a, b) => rank(a.m.level) - rank(b.m.level) || Number(b.m.featured) - Number(a.m.featured) || a.i - b.i,
+    suggested: (a, b) => Number(a.m.locked) - Number(b.m.locked) || rank(a.m.level) - rank(b.m.level) || Number(b.m.featured) - Number(a.m.featured) || a.i - b.i,
     short: (a, b) => a.m.hours - b.m.hours || rank(a.m.level) - rank(b.m.level) || a.i - b.i,
     az: (a, b) => a.m.title.localeCompare(b.m.title),
   };

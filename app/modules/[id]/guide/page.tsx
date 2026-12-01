@@ -22,7 +22,7 @@ export default async function GuideVersionPage({ params }: Props) {
   const m = getModule(id);
   if (!m) notFound();
   const access = await getAccess();
-  if (access.level !== "guide") redirect(`/modules/${id}`);
+  if (access.level !== "guide" || m.locked) redirect(`/modules/${id}`);
 
   return (
     <article>

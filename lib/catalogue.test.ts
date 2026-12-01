@@ -17,7 +17,7 @@ import {
 } from "./catalogue";
 import { loadContent } from "./content/load";
 
-const item = (id: string, level: CatalogueItem["level"], disciplines: CatalogueItem["disciplines"], hours = 10, featured = false): CatalogueItem => ({
+const item = (id: string, level: CatalogueItem["level"], disciplines: CatalogueItem["disciplines"], hours = 10, featured = false, locked = false): CatalogueItem => ({
   id,
   title: id.replace(/-/g, " "),
   tagline: `${id} tagline`,
@@ -27,6 +27,7 @@ const item = (id: string, level: CatalogueItem["level"], disciplines: CatalogueI
   hours,
   stepCount: 7,
   featured,
+  locked,
   firstStepId: "01-hook",
   sampleId: "sample",
 });
@@ -138,6 +139,13 @@ describe("sorting", () => {
     expect(ids(sortModules(items, "suggested"))).toEqual(["rocket", "water", "seeds", "radio", "injera", "wind", "dna"]);
     expect(ids(sortModules(items, "short"))).toEqual(["rocket", "water", "seeds", "injera", "radio", "dna", "wind"]);
     expect(ids(sortModules(items, "az"))).toEqual(["dna", "injera", "radio", "rocket", "seeds", "water", "wind"]);
+  });
+
+  it("puts modules outside the pilot last and never suggests or previews them", () => {
+    const withLocked = [item("radio-x", "beginner", ["physics"], 6, true, true), ...items];
+    expect(ids(sortModules(withLocked, "suggested")).at(-1)).toBe("radio-x");
+    expect(ids(previewModules(withLocked, 5))).not.toContain("radio-x");
+    expect(ids(suggestModules(withLocked, {}, 10))).not.toContain("radio-x");
   });
 
   it("adds a sort to the query only when it isn't the default", () => {

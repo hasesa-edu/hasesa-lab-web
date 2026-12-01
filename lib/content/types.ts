@@ -53,6 +53,8 @@ export type Concept = {
   curriculum: CurriculumRef[];
   problems: Problem[];
   body: string;
+  /** Set by hasesa-api: not public, and only locked modules use it. */
+  locked?: boolean;
 };
 
 export type StepKind = "hook" | "investigate" | "build" | "finish";
@@ -97,6 +99,8 @@ export type Module = {
   publicSample: string;
   /** Shown in the Academy page's short preview of each level. */
   featured: boolean;
+  /** Listed with its overview, but not open in the Grade 9 Physics pilot. */
+  locked?: boolean;
   body: string;
   steps: Step[];
   /** The guide's version (guide.md). Only ever sent to guides. */
@@ -121,6 +125,7 @@ export type ModuleSummary = {
   curriculum: CurriculumRef[];
   publicSample: { id: string; title: string };
   featured: boolean;
+  locked: boolean;
 };
 
 export type ConceptSummary = { id: string; title: string; summary: string; problemCount: number };

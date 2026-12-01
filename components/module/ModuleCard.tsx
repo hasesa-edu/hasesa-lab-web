@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Award, Check, ChevronRight } from "lucide-react";
+import { Award, Check, ChevronRight, Clock } from "lucide-react";
 import type { CardState, CatalogueItem, Viewer } from "@/lib/catalogue";
 import { DISCIPLINES, LEVELS } from "@/lib/disciplines";
 import { cn } from "@/lib/utils";
@@ -21,13 +21,25 @@ export function ModuleAction({
   size = "default",
   className,
 }: {
-  item: Pick<CatalogueItem, "id" | "firstStepId" | "sampleId">;
+  item: Pick<CatalogueItem, "id" | "firstStepId" | "sampleId" | "locked">;
   state?: CardState;
   viewer: Viewer;
   size?: "sm" | "default" | "lg";
   className?: string;
 }) {
   const btn = (variant: "ink" | "outline") => cn(buttonVariants({ size, variant }), "relative z-10");
+
+  // Outside the pilot: nothing to start yet (a finished module keeps its certificate), but the free unit is still open.
+  if (item.locked && !(viewer === "full" && state?.status === "completed")) {
+    return (
+      <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
+        <ComingSoon />
+        <Link href={`/concepts/${item.sampleId}?from=${item.id}`} className={btn("outline")}>
+          Try a free unit
+        </Link>
+      </div>
+    );
+  }
 
   if (viewer !== "full") {
     return (
@@ -80,14 +92,17 @@ export function ModuleAction({
  * for a module under way, a Done badge and the certificate for a finished one.
  */
 export function ModuleCard({ item, state, viewer, className }: { item: CatalogueItem; state?: CardState; viewer: Viewer; className?: string }) {
-  const status = viewer === "full" ? (state?.status ?? "not-started") : "not-started";
+  const seen = viewer === "full" ? (state?.status ?? "not-started") : "not-started";
+  // A module locked after a student started it can't be continued, but a finished one stays Done.
+  const status = item.locked && seen !== "completed" ? "not-started" : seen;
   const pct = state && state.stepsTotal ? Math.round((state.stepsDone / state.stepsTotal) * 100) : 0;
   const link = "relative z-10 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline";
 
   return (
     <article className={cn("group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition hover:border-foreground/25 hover:shadow-card", className)}>
       <div className="relative">
-        <ModuleCover id={item.id} disciplines={item.disciplines} level={item.level} />
+        <ModuleCover id={item.id} disciplines={item.disciplines} level={item.level} className={cn(item.locked && "opacity-60 grayscale")} />
+        {item.locked && <ComingSoon className="absolute top-3 right-3" />}
         {status === "active" && <ProgressBar pct={pct} className="absolute inset-x-0 bottom-0 h-1.5 rounded-none bg-card/60" />}
         {status === "completed" && (
           <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-primary-foreground uppercase">
@@ -128,6 +143,21 @@ export function ModuleCard({ item, state, viewer, className }: { item: Catalogue
         )}
       </div>
     </article>
+  );
+}
+
+/** The badge for a module that isn't open in the Grade 9 Physics pilot yet. */
+export function ComingSoon({ className }: { className?: string }) {
+  return (
+    <span
+      title="Not part of the Grade 9 Physics pilot yet"
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase",
+        className
+      )}
+    >
+      <Clock aria-hidden className="size-3" /> Coming soon
+    </span>
   );
 }
 
