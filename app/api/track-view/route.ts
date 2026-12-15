@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
         headers: { "content-type": "application/json", authorization: clientBasicAuth() },
         body: JSON.stringify({ path, referrer, userAgent, country, region, city, userId: signedInUserId(session) }),
         cache: "no-store",
+        // Analytics can be lost; a hung API must not hold every page view open.
+        signal: AbortSignal.timeout(3_000),
       });
       if (!res.ok) throw new Error(`status ${res.status}`);
     } catch (err) {

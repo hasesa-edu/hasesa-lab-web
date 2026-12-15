@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SectionTitle, UnitStatusPill } from "./ui";
 
-type Result = { correct: boolean; explanation: string; answer: string };
+/** A failed test-out leaves out the answer and explanation, so it can't be used as an answer key. */
+type Result = { correct: boolean; explanation: string | null; answer: string | null };
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const PASS_PCT = 80;
@@ -214,8 +215,8 @@ function Feedback({ result, onRetry }: { result: Result; onRetry?: () => void })
             <p className="mt-1 text-muted-foreground">Have another go, or ask the lab assistant for a hint.</p>
           ) : (
             <>
-              {!result.correct && <p className="mt-1 text-muted-foreground">Answer: {result.answer}</p>}
-              <Markdown className="mt-1 text-sm [&_p]:text-muted-foreground">{result.explanation}</Markdown>
+              {!result.correct && result.answer && <p className="mt-1 text-muted-foreground">Answer: {result.answer}</p>}
+              {result.explanation && <Markdown className="mt-1 text-sm [&_p]:text-muted-foreground">{result.explanation}</Markdown>}
             </>
           )}
         </div>

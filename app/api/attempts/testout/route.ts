@@ -27,7 +27,13 @@ export async function POST(req: NextRequest) {
   return Response.json({
     score: r.score,
     passed: r.passed,
-    results: r.results.map((x) => ({ id: x.problem.id, correct: x.correct, explanation: x.problem.explanation, answer: answerText(x.problem) })),
+    // As in hasesa-api: answers only after a pass, so a failed test-out isn't an answer key.
+    results: r.results.map((x) => ({
+      id: x.problem.id,
+      correct: x.correct,
+      explanation: r.passed ? x.problem.explanation : null,
+      answer: r.passed ? answerText(x.problem) : null,
+    })),
     unit: r.unit && { status: r.unit.status, score: r.unit.score },
   });
 }

@@ -33,13 +33,16 @@ export type RosterStudent = {
 
 type RosterAttempt = Pick<AttemptRow, "userId" | "unitId" | "questionId" | "correct" | "createdAt">;
 
+/** Each student's answers, summarised: hasesa-api sends these instead of every answer. */
+type AttemptSummary = { userId: string; lastAttemptAt: Date | null; stuckQuestions: number };
+
 type RosterData = {
   students: { id: string; displayName: string; email: string; paidUntil: Date | null }[];
   enrollments: EnrollmentRow[];
   steps: StepRow[];
   units: UnitRow[];
   signoffs: SignoffRow[];
-  attempts: RosterAttempt[];
+  attemptSummaries: AttemptSummary[];
 };
 
 /**
@@ -69,8 +72,25 @@ async function rosterFromApi(): Promise<RosterData> {
     steps: r.steps.map((x) => withDates<StepRow>(x)),
     units: r.units.map((x) => withDates<UnitRow>(x)),
     signoffs: r.signoffs.map((x) => withDates<SignoffRow>(x)),
-    attempts: r.attempts.map((x) => withDates<RosterAttempt>(x)),
+    // Older API versions sent every answer instead.
+    attemptSummaries: r.attemptSummaries
+      ? r.attemptSummaries.map((x) => ({
+          userId: String(x.userId),
+          lastAttemptAt: x.lastAttemptAt ? new Date(String(x.lastAttemptAt)) : null,
+          stuckQuestions: Number(x.stuckQuestions),
+        }))
+      : summariseAttempts(r.attempts.map((x) => withDates<RosterAttempt>(x))),
   };
+}
+
+function summariseAttempts(attempts: RosterAttempt[]): AttemptSummary[] {
+  const by = new Map<string, RosterAttempt[]>();
+  for (const a of attempts) by.set(a.userId, [...(by.get(a.userId) ?? []), a]);
+  return [...by].map(([userId, mine]) => ({
+    userId,
+    lastAttemptAt: mine.reduce<Date | null>((acc, a) => (!acc || a.createdAt > acc ? a.createdAt : acc), null),
+    stuckQuestions: struggling(mine).length,
+  }));
 }
 
 async function rosterFromDb(now: Date): Promise<RosterData> {
@@ -81,7 +101,7 @@ async function rosterFromDb(now: Date): Promise<RosterData> {
     .where(or(gt(schema.users.paidUntil, now), inArray(schema.users.id, started)))
     .orderBy(schema.users.displayName);
   const students = users.filter((u) => u.role !== "guide");
-  if (!students.length) return { students: [], enrollments: [], steps: [], units: [], signoffs: [], attempts: [] };
+  if (!students.length) return { students: [], enrollments: [], steps: [], units: [], signoffs: [], attemptSummaries: [] };
   const ids = students.map((u) => u.id);
 
   const [enrollments, steps, units, signoffs, attempts] = await Promise.all([
@@ -100,10 +120,11 @@ async function rosterFromDb(now: Date): Promise<RosterData> {
       .from(schema.questionAttempts)
       .where(inArray(schema.questionAttempts.userId, ids)),
   ]);
-  return { students, enrollments, steps, units, signoffs, attempts };
+  return { students, enrollments, steps, units, signoffs, attemptSummaries: summariseAttempts(attempts) };
 }
 
-function buildRoster({ students, enrollments, steps, units, signoffs, attempts }: RosterData, now: Date): RosterStudent[] {
+function buildRoster({ students, enrollments, steps, units, signoffs, attemptSummaries }: RosterData, now: Date): RosterStudent[] {
+  const summaries = new Map(attemptSummaries.map((a) => [a.userId, a]));
   const modules = getModules();
   const roster = students.map((u) => {
     const mine = <T extends { userId: string }>(rows: T[]) => rows.filter((r) => r.userId === u.id);
@@ -111,17 +132,17 @@ function buildRoster({ students, enrollments, steps, units, signoffs, attempts }
     const progress = modules
       .map((m) => ({ ...moduleProgress(m, state), title: m.title }))
       .filter((p) => p.status !== "not-started" || p.stepsDone > 0);
-    const myAttempts = mine(attempts);
+    const answers = summaries.get(u.id);
     const lastActivity = [
       ...progress.map((p) => p.lastActivity),
-      ...myAttempts.map((a) => a.createdAt),
+      answers?.lastAttemptAt ?? null,
     ].reduce<Date | null>((acc, d) => (d && (!acc || d > acc) ? d : acc), null);
 
     const flags: string[] = [];
     for (const p of progress) if (p.flagged) flags.push(p.flagNote ? `${p.title}: ${p.flagNote}` : `Flagged in ${p.title}`);
     if (progress.some((p) => p.status === "active") && isInactive(lastActivity, now)) flags.push("No activity for over a week");
-    const stuck = struggling(myAttempts);
-    if (stuck.length) flags.push(`Stuck on ${stuck.length} question${stuck.length > 1 ? "s" : ""} (3+ wrong tries)`);
+    const stuck = answers?.stuckQuestions ?? 0;
+    if (stuck) flags.push(`Stuck on ${stuck} question${stuck > 1 ? "s" : ""} (3+ wrong tries)`);
 
     return {
       id: u.id,

@@ -9,6 +9,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { readJsonLimited, BODY_LIMIT } from "@/lib/http";
 import { chatViaApi } from "@/lib/auth/hasesa-api";
 import { chatViaApiResponse } from "@/lib/chat-proxy";
+import { getSession, signedInUserId } from "@/lib/auth/session";
 
 const MAX_MESSAGE_CHARS = 8000;
 
@@ -81,8 +82,10 @@ LANGUAGE: Respond in ${langName}. Do not switch unless the student asks.`;
 
 export async function POST(req: NextRequest) {
   if (chatViaApi()) {
-    // The API checks access, caps and conversations; this keeps the per-IP throttle in front.
-    const limit = rateLimit(`chat:${clientIp(req)}`, 20, 5 * 60 * 1000);
+    // The API checks access, caps and conversations; this keeps a throttle in front.
+    // Per student, not per IP: a class on one Wi-Fi shares an address.
+    const userId = signedInUserId(await getSession());
+    const limit = rateLimit(userId ? `chat:user:${userId}` : `chat:ip:${clientIp(req)}`, 20, 5 * 60 * 1000);
     if (!limit.ok) {
       return Response.json({ error: "Too many requests. Please slow down." }, { status: 429, headers: { "retry-after": String(limit.retryAfter) } });
     }
@@ -105,9 +108,9 @@ export async function POST(req: NextRequest) {
   if (!hasFullAccess(access)) return jsonError(403, "The lab assistant is for students enrolled at the Academy.", "enrol");
   const userId = access.userId;
 
-  // Throttle every caller so the endpoint can't be looped to
-  // burn AI provider quota. 20 requests per IP per 5 minutes.
-  const limit = rateLimit(`chat:${clientIp(req)}`, 20, 5 * 60 * 1000);
+  // Throttle every caller so the endpoint can't be looped to burn AI provider
+  // quota. 20 requests per student per 5 minutes (not per IP: a class shares one).
+  const limit = rateLimit(`chat:user:${userId}`, 20, 5 * 60 * 1000);
   if (!limit.ok) {
     return new Response(
       JSON.stringify({ error: "Too many requests. Please slow down." }),
