@@ -82,7 +82,8 @@ export function apiAttempt(input: { unitId: string; questionId: string; answer: 
 export function apiTestOut(input: { unitId: string; answers: Record<string, string> }): Promise<{
   score: number;
   passed: boolean;
-  results: { id: string; correct: boolean; explanation: string; answer: string }[];
+  /** explanation and answer are null unless the test-out was passed. */
+  results: { id: string; correct: boolean; explanation: string | null; answer: string | null }[];
   unit: UnitStateDTO;
 }> {
   return post("/api/attempts/testout", input);
